@@ -1,0 +1,427 @@
+{
+  "programs": [
+    {
+      "id": "closed",
+      "label": { "ar": "وكالة مغلقة", "en": "Closed" },
+      "tiers": [
+        {
+          "id": "closed_default",
+          "agent_rank_id": 100,
+          "order": 0,
+          "name": { "ar": "مغلقة", "en": "Closed" }
+        }
+      ]
+    },
+    {
+      "id": "client_ib",
+      "label": { "ar": "Client IB", "en": "Client IB" },
+      "tiers": [
+        {
+          "id": "agent_client",
+          "agent_rank_id": 1,
+          "order": 0,
+          "name": { "ar": "عميل وكيل", "en": "Agent client" },
+          "requirements": {
+            "ar": "حساب موثق لدى الشركة.",
+            "en": "Verified account with the company."
+          },
+          "benefits": [
+            { "ar": "عمولة: $4/لوت.", "en": "Commission: $4/lot." },
+            { "ar": "عوائد: %5 من البونص الترحيبي.", "en": "Return: 5% of the welcome bonus." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regular",
+      "label": { "ar": "الوكالة الاعتيادية", "en": "Regular agency" },
+      "tiers": [
+        {
+          "id": "beginning",
+          "agent_rank_id": 2,
+          "order": 1,
+          "name": { "ar": "Beginning", "en": "Beginning" },
+          "requirements": {
+            "ar": "قناة تلغرام تتضمن (تحليلات او توصيات).",
+            "en": "Telegram channel that includes (analysis or recommendations)."
+          },
+          "benefits": [
+            { "ar": "عمولة: $5/لوت.", "en": "Commission: $5/lot." },
+            { "ar": "عوائد: %10 من البونص الترحيبي.", "en": "Return: 10% of the welcome bonus." },
+            { "ar": "تصميم تسويقي واحد شهرياً باسم الوكيل.", "en": "1 marketing design per month under the agent name." },
+            { "ar": "مسابقات شهرية للعملاء بقيمة $60.", "en": "Monthly client competitions worth $60." }
+          ],
+          "extras": {
+            "dailyPostingOffer": {
+              "amountUsd": 60,
+              "conditions": {
+                "ar": "يُحسب في حال كانت القناة نشطة ويتم فيها مشاركة توصيات مع العملاء أو تحليلات.",
+                "en": "Counted only if the channel is active and shares recommendations or analysis with clients."
+              }
+            },
+            "notes": [
+              {
+                "ar": "في حال لم يتم تسجيل عميل واحد خلال أول شهر تحت الوكالة له سيتم تقليص المرتبة إلى مرتبة العميل الوكيل.",
+                "en": "If no client is registered during the first month under the agency, the Rank will be downgraded to the agent-client Rank."
+              }
+            ]
+          }
+        },
+        {
+          "id": "growth",
+          "agent_rank_id": 3,
+          "order": 2,
+          "name": { "ar": "Growth", "en": "Growth" },
+          "requirements": {
+            "ar": "تحقيق أحدهما: 10 عملاء مودعين، أو 100 عميل غير مودع.",
+            "en": "Achieve one of: 10 depositing clients, or 100 non-depositing clients."
+          },
+          "benefits": [
+            { "ar": "عمولة: $6.25/لوت.", "en": "Commission: $6.25/lot." },
+            { "ar": "عوائد: %10 من البونص الترحيبي.", "en": "Return: 10% of the welcome bonus." },
+            { "ar": "مكافأة شهرية $50 عند تحقيق النشاط (100 لوت).", "en": "Monthly bonus $50 upon activity target (100 lots)." },
+            { "ar": "2 تصميمات تسويقية شهرياً + صفحة هبوط أساسية.", "en": "2 marketing designs/month + basic landing page." },
+            { "ar": "مسابقات شهرية بقيمة $100.", "en": "Monthly competitions worth $100." },
+            { "ar": "مسابقات بونص إيداع %40 مرتين شهرياً.", "en": "40% deposit bonus competitions twice monthly." }
+          ],
+          "extras": {
+            "dailyPostingOffer": {
+              "amountUsd": 80,
+              "conditions": {
+                "ar": "شرط أن تكون القناة نشطة وفيها تحليلات + توصيات.",
+                "en": "Condition: channel must be active and include analysis + recommendations."
+              }
+            }
+          }
+        },
+        {
+          "id": "pro",
+          "agent_rank_id": 4,
+          "order": 3,
+          "name": { "ar": "Pro", "en": "Pro" },
+          "requirements": {
+            "ar": "تحقيق أحدهما: 25 عميل مودع، أو 250 عميل غير مودع.",
+            "en": "Achieve one of: 25 depositing clients, or 250 non-depositing clients."
+          },
+          "benefits": [
+            { "ar": "عمولة: $6.50/لوت.", "en": "Commission: $6.50/lot." },
+            { "ar": "عوائد: %10 من البونص الترحيبي.", "en": "Return: 10% of the welcome bonus." },
+            { "ar": "مكافأة شهرية $100 عند تحقيق النشاط (200 لوت).", "en": "Monthly bonus $100 upon activity target (200 lots)." },
+            { "ar": "3 تصميمات تسويقية شهرياً + صفحة هبوط أساسية.", "en": "3 marketing designs/month + basic landing page." },
+            { "ar": "مسابقات شهرية بقيمة $150.", "en": "Monthly competitions worth $150." },
+            { "ar": "مسابقات بونص إيداع %50، 3 مرات شهرياً.", "en": "50% deposit bonus competitions, 3 times monthly." }
+          ],
+          "extras": {
+            "dailyPostingOffer": {
+              "amountUsd": 100,
+              "conditions": {
+                "ar": "يتضمن تجربة العميل + إثبات سحب لعملاء الوكيل مع شركة انزو.",
+                "en": "Includes client experience + withdrawal proof for agent’s clients with Inzo."
+              }
+            },
+            "contentIncentives": [
+              {
+                "ar": "$20 لكل تحليل أسبوعي ينشر في قناة اليوتيوب (شرط 100 مشاهدة على الأقل + ذكر طريقة التسجيل مع انزو).",
+                "en": "$20 per weekly analysis published on YouTube (min 100 views + mention how to register with Inzo)."
+              },
+              {
+                "ar": "$150 هدية للوكيل عند إعداد كورس تعليمي على قناة اليوتيوب (برعاية شركة انزو على أن لا يقل عن خمس حلقات + الانترو واللوغو يتم تزويده من قبل الشركة) *الكورس يتم تقييم جودته من قبل القسم المختص.",
+                "en": "$150 gift when creating a YouTube educational course (sponsored by Inzo, min 5 episodes + intro/logo provided by the company). Course quality is reviewed by the relevant department."
+              }
+            ]
+          }
+        },
+        {
+          "id": "elite",
+          "agent_rank_id": 5,
+          "order": 4,
+          "name": { "ar": "Elite", "en": "Elite" },
+          "requirements": {
+            "ar": "تحقيق أحدهما: 50 عميل مودع، أو 500 عميل غير مودع.",
+            "en": "Achieve one of: 50 depositing clients, or 500 non-depositing clients."
+          },
+          "benefits": [
+            { "ar": "عمولة: $6.75/لوت.", "en": "Commission: $6.75/lot." },
+            { "ar": "عوائد: %10 من البونص الترحيبي.", "en": "Return: 10% of the welcome bonus." },
+            { "ar": "مكافأة شهرية $150 عند تحقيق النشاط (300 لوت).", "en": "Monthly bonus $150 upon activity target (300 lots)." },
+            { "ar": "4 تصميمات تسويقية شهرياً + صفحة هبوط احترافية.", "en": "4 marketing designs/month + professional landing page." },
+            { "ar": "حملة إعلانية ممولة باسم الوكيل بقيمة $150 من الشركة.", "en": "Paid ad campaign under agent name worth $150 (by the company)." },
+            { "ar": "هدية وصول: $200.", "en": "Arrival gift: $200." },
+            { "ar": "مسابقات شهرية بقيمة $200.", "en": "Monthly competitions worth $200." },
+            { "ar": "مسابقات بونص إيداع %50 أربع مرات شهرياً.", "en": "50% deposit bonus competitions four times monthly." }
+          ],
+          "extras": {
+            "dailyPostingOfferLevels": [
+              {
+                "level": 1,
+                "condition": { "ar": "50 عميل مودع أو 500 عميل غير مودع.", "en": "50 depositing or 500 non-depositing clients." },
+                "rewardUsd": 100
+              },
+              {
+                "level": 2,
+                "condition": {
+                  "ar": "من 51 إلى 100 عميل مودع، أو من 501 إلى 1000 عميل غير مودع.",
+                  "en": "51–100 depositing, or 501–1000 non-depositing clients."
+                },
+                "rewardUsd": 150
+              },
+              {
+                "level": 3,
+                "condition": {
+                  "ar": "101 عميل مودع فأكثر، أو 1001 عميل غير مودع فأكثر.",
+                  "en": "101+ depositing, or 1001+ non-depositing clients."
+                },
+                "rewardUsd": 200
+              }
+            ],
+            "contentIncentives": [
+              {
+                "ar": "$25 لكل تحليل أسبوعي على قناة اليوتيوب (شرط 100 مشاهدة على الأقل + ذكر طريقة التسجيل مع انزو + انترو ولوجو للفيديو برعاية شركة انزو).",
+                "en": "$25 per weekly YouTube analysis (min 100 views + mention registration with Inzo + intro/logo sponsored by Inzo)."
+              },
+              {
+                "ar": "$200 هدية للوكيل عند إعداد كورس تعليمي على قناة اليوتيوب (برعاية شركة انزو على أن لا يقل عن عشر حلقات + الانترو واللوغو يتم تزويده من قبل الشركة) *الكورس يتم تقييم جودته من قبل القسم المختص.",
+                "en": "$200 gift when creating a YouTube educational course (sponsored by Inzo, min 10 episodes + intro/logo provided). Course quality is reviewed by the relevant department."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "exclusive",
+      "label": { "ar": "الوكالة الحصرية", "en": "Exclusive agency" },
+      "tiers": [
+        {
+          "id": "exclusive_no_tier",
+          "agent_rank_id": 6,
+          "order": 1,
+          "name": { "ar": "بدون مرتبة", "en": "No Rank" },
+          "requirements": {
+            "ar": "قناة تلغرام تتضمن (تحليلات او توصيات) وحساب موثق باسمك لدينا.",
+            "en": "A Telegram channel that includes (analysis or recommendations) and an account verified under your name with us."
+          },
+          "benefits": [
+            {
+              "ar": "عمولة $7 لكل لوت (وتختلف حسب نوع الحساب والأداة المالية).",
+              "en": "$7 commission per lot (varies by account type and financial instrument)."
+            },
+            {
+              "ar": "30% عمولة على صفقات البونص الترحيبي من عمولة الحسابات المودعة.",
+              "en": "30% commission on welcome-bonus trades based on depositing accounts commission."
+            },
+            {
+              "ar": "مسابقات شهرية للعملاء بقيمة $60.",
+              "en": "Monthly client competitions worth $60."
+            },
+            {
+              "ar": "صفحة هبوط خاصة.",
+              "en": "Private landing page."
+            },
+            {
+              "ar": "عرض النشر اليومي ($60): يُحسب فقط في حال كانت القناة نشطة (ويجب تحقيق 10 عملاء على الأقل بنهاية العرض ليتم استحقاق الجائزة).",
+              "en": "Daily posting offer ($60): counted only if the channel is active (at least 10 clients must be achieved by the end of the offer to claim the reward)."
+            },
+            {
+              "ar": "عرض النشر اليومي ($60): يُحسب فقط في حال كانت القناة نشطة ويتم فيها مشاركة توصيات مع العملاء او تحليلات ومشاهدات جيدة بالقناة لا تقل عن 100 مشاهدة.",
+              "en": "Daily posting offer ($60): counted only if the channel is active and shares recommendations or analysis with at least 100 views."
+            }
+          ],
+          "extras": {
+            "dailyPostingOffer": {
+              "amountUsd": 60,
+              "minClientsToClaim": 10,
+              "minViews": 100,
+              "conditions": {
+                "ar": "يُحسب فقط في حال كانت القناة نشطة ويتم فيها مشاركة توصيات مع العملاء أو تحليلات ومشاهدات جيدة.",
+                "en": "Counted only if the channel is active and shares recommendations or analysis with good views."
+              }
+            }
+          }
+        },
+        {
+          "id": "bronze",
+          "agent_rank_id": 7,
+          "order": 2,
+          "name": { "ar": "Bronze", "en": "Bronze" },
+          "requirements": {
+            "ar": "150 عميل (مودعين أو غير مودعين)، أو 15 عميل مودع.",
+            "en": "150 clients (depositing or non-depositing), OR 15 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$7 لكل لوت + $0.25 إضافية لكل لوت بعد 200.", "en": "$7 per lot + $0.25 extra per lot after 200." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "هدية وصول: $200.", "en": "Arrival gift: $200." },
+            { "ar": "%30 من عوائد التداول على البونص الترحيبي.", "en": "30% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $150.", "en": "Client competitions bonus: $150." },
+            { "ar": "بونص إيداع %40 مرتين بالشهر.", "en": "40% deposit bonus twice per month." },
+            { "ar": "4 تصميمات تسويقية + صفحة هبوط خاصة.", "en": "4 marketing designs + private landing page." },
+            { "ar": "مكافآت الأعمال الإبداعية.", "en": "Creative business rewards." }
+          ]
+        },
+        {
+          "id": "silver",
+          "agent_rank_id": 8,
+          "order": 3,
+          "name": { "ar": "Silver", "en": "Silver" },
+          "requirements": {
+            "ar": "500 عميل تحت الوكالة، أو 50 عميل مودع.",
+            "en": "500 clients under the agency, OR 50 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$7.25 لكل لوت + $0.25 إضافية لكل لوت بعد 300.", "en": "$7.25 per lot + $0.25 extra per lot after 300." },
+            { "ar": "هدية وصول: $500.", "en": "Arrival gift: $500." },
+            { "ar": "%30 من عوائد التداول على البونص الترحيبي.", "en": "30% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $230.", "en": "Client competitions bonus: $230." },
+            { "ar": "بونص إيداع %40 ثلاث مرات بالشهر.", "en": "40% deposit bonus three times per month." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "6 تصميمات + صفحة هبوط خاصة.", "en": "6 designs + private landing page." },
+            { "ar": "مكافآت الأعمال الإبداعية.", "en": "Creative business rewards." }
+          ]
+        },
+        {
+          "id": "gold",
+          "agent_rank_id": 9,
+          "order": 4,
+          "name": { "ar": "Gold", "en": "Gold" },
+          "requirements": {
+            "ar": "1,000 عميل تحت الوكالة، أو 150 عميل مودع.",
+            "en": "1,000 clients under the agency, OR 150 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$7.5 لكل لوت + $0.25 إضافية لكل لوت بعد 600.", "en": "$7.5 per lot + $0.25 extra per lot after 600." },
+            { "ar": "هدية وصول: $1,000.", "en": "Arrival gift: $1,000." },
+            { "ar": "%35 من عوائد التداول على البونص الترحيبي.", "en": "35% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $300.", "en": "Client competitions bonus: $300." },
+            { "ar": "بونص إيداع %50 ثلاث مرات بالشهر.", "en": "50% deposit bonus three times per month." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "8 تصميمات + صفحة هبوط خاصة.", "en": "8 designs + private landing page." },
+            { "ar": "مكافآت الأعمال الإبداعية.", "en": "Creative business rewards." }
+          ]
+        },
+        {
+          "id": "platinum",
+          "agent_rank_id": 10,
+          "order": 5,
+          "name": { "ar": "Platinum", "en": "Platinum" },
+          "requirements": {
+            "ar": "3,000 عميل تحت الوكالة، أو 300 عميل مودع.",
+            "en": "3,000 clients under the agency, OR 300 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$7.75 لكل لوت + $0.25 إضافية لكل لوت بعد 1,200.", "en": "$7.75 per lot + $0.25 extra per lot after 1,200." },
+            { "ar": "هدية وصول: $1,500.", "en": "Arrival gift: $1,500." },
+            { "ar": "%35 من عوائد التداول على البونص الترحيبي.", "en": "35% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $500.", "en": "Client competitions bonus: $500." },
+            { "ar": "بونص إيداع %60 أربع مرات بالشهر.", "en": "60% deposit bonus four times per month." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "10 تصميمات + صفحة هبوط خاصة.", "en": "10 designs + private landing page." },
+            { "ar": "مكافآت الأعمال الإبداعية.", "en": "Creative business rewards." }
+          ]
+        },
+        {
+          "id": "diamond",
+          "agent_rank_id": 11,
+          "order": 6,
+          "name": { "ar": "Diamond", "en": "Diamond" },
+          "requirements": {
+            "ar": "7,000 عميل تحت الوكالة، أو 600 عميل مودع.",
+            "en": "7,000 clients under the agency, OR 600 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$8 لكل لوت + $0.25 إضافية لكل لوت بعد 2,500.", "en": "$8 per lot + $0.25 extra per lot after 2,500." },
+            { "ar": "هدية وصول: $3,000.", "en": "Arrival gift: $3,000." },
+            { "ar": "%40 من عوائد التداول على البونص الترحيبي.", "en": "40% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $800.", "en": "Client competitions bonus: $800." },
+            { "ar": "بونص إيداع %75، 4 مرات شهرياً.", "en": "75% deposit bonus, 4 times monthly." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "12 تصميمًا + صفحة هبوط خاصة.", "en": "12 designs + private landing page." },
+            { "ar": "مكافآت الأعمال الإبداعية.", "en": "Creative business rewards." },
+            { "ar": "دعوات لفعاليات ومعارض دولية.", "en": "Invitations to events & international exhibitions." }
+          ]
+        },
+        {
+          "id": "sapphire",
+          "agent_rank_id": 12,
+          "order": 7,
+          "name": { "ar": "Sapphire", "en": "Sapphire" },
+          "requirements": {
+            "ar": "14,000 عميل تحت الوكالة، أو 1,200 عميل مودع.",
+            "en": "14,000 clients under the agency, OR 1,200 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$8.25 لكل لوت + $0.25 إضافية لكل لوت بعد 5,000.", "en": "$8.25 per lot + $0.25 extra per lot after 5,000." },
+            { "ar": "هدية وصول: رحلة خاصة + $6,000 كاش.", "en": "Arrival gift: special trip + $6,000 cash." },
+            { "ar": "%40 من عوائد التداول على البونص الترحيبي.", "en": "40% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $1,100.", "en": "Client competitions bonus: $1,100." },
+            { "ar": "بونص إيداع %85، 4 مرات شهرياً.", "en": "85% deposit bonus, 4 times monthly." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "14 تصميمًا + صفحة هبوط خاصة.", "en": "14 designs + private landing page." },
+            { "ar": "دعوات فعاليات + سياحة دولية.", "en": "Event invitations + international tourism." }
+          ]
+        },
+        {
+          "id": "emerald",
+          "agent_rank_id": 13,
+          "order": 8,
+          "name": { "ar": "Emerald", "en": "Emerald" },
+          "requirements": {
+            "ar": "28,000 عميل تحت الوكالة، أو 2,400 عميل مودع.",
+            "en": "28,000 clients under the agency, OR 2,400 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$8.5 لكل لوت + $0.25 إضافية لكل لوت بعد 10,000.", "en": "$8.5 per lot + $0.25 extra per lot after 10,000." },
+            { "ar": "هدية وصول: $10,000 كاش.", "en": "Arrival gift: $10,000 cash." },
+            { "ar": "%45 من عوائد التداول على البونص الترحيبي.", "en": "45% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $2,000.", "en": "Client competitions bonus: $2,000." },
+            { "ar": "بونص إيداع %90 (4 مرات بالشهر).", "en": "90% deposit bonus (4 times per month)." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "Microsite باسم الوكيل + 14 تصميمًا شهرياً.", "en": "Microsite under agent name + 14 designs/month." },
+            { "ar": "دعوات لفعاليات ومعارض + سياحة.", "en": "Invitations to events/exhibitions + tourism." }
+          ]
+        },
+        {
+          "id": "king",
+          "agent_rank_id": 14,
+          "order": 9,
+          "name": { "ar": "King", "en": "King" },
+          "requirements": {
+            "ar": "50,000 عميل تحت الوكالة، أو 5,000 عميل مودع.",
+            "en": "50,000 clients under the agency, OR 5,000 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$9 لكل لوت + $0.25 إضافية لكل لوت بعد 20,000.", "en": "$9 per lot + $0.25 extra per lot after 20,000." },
+            { "ar": "هدية وصول: سيارة + ماك بوك + آيفون + ساعة + سماعة.", "en": "Arrival gift: car + MacBook + iPhone + watch + headset." },
+            { "ar": "%45 من عوائد التداول على البونص الترحيبي.", "en": "45% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء: $2,500.", "en": "Client competitions bonus: $2,500." },
+            { "ar": "بونص إيداع %95، 4 مرات شهرياً.", "en": "95% deposit bonus, 4 times monthly." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "Microsite باسم الوكيل + 16 تصميمًا + صفحة تتبّع.", "en": "Microsite + 16 designs + tracking page." },
+            { "ar": "دعوات فعاليات دولية + سياحة.", "en": "International event invitations + tourism." }
+          ]
+        },
+        {
+          "id": "legend",
+          "agent_rank_id": 15,
+          "order": 10,
+          "name": { "ar": "Legend", "en": "Legend" },
+          "requirements": {
+            "ar": "100,000 عميل تحت الوكالة، أو 10,000 عميل مودع.",
+            "en": "100,000 clients under the agency, OR 10,000 depositing clients."
+          },
+          "benefits": [
+            { "ar": "$10 لكل لوت + $0.25 إضافية لكل لوت بعد 40,000.", "en": "$10 per lot + $0.25 extra per lot after 40,000." },
+            { "ar": "هدية وصول: سيارة كاديلاك + ماك بوك + آيفون + ساعة + سماعة.", "en": "Arrival gift: Cadillac + MacBook + iPhone + watch + headset." },
+            { "ar": "%50 من عوائد التداول على البونص الترحيبي.", "en": "50% of trading returns on the welcome bonus." },
+            { "ar": "بونص مسابقات العملاء (حسب اختيار الوكيل).", "en": "Client competitions bonus (agent choice)." },
+            { "ar": "بونص إيداع %100 (خيارات الوكيل).", "en": "100% deposit bonus (agent choice)." },
+            { "ar": "راتب شهري ثابت.", "en": "Fixed monthly salary." },
+            { "ar": "Microsite باسم الوكيل + فيديوهات + دعم تصميم حسب الطلب.", "en": "Microsite + videos + custom design support on demand." },
+            { "ar": "برنامج VIP لعملاء الوكيل + قناة دعم تنفيذية خاصة.", "en": "VIP program for agent clients + private executive support channel." },
+            { "ar": "دعوات سياحية ومعارض على مستوى عالمي.", "en": "World-level tourism & exhibitions invitations." }
+          ]
+        }
+      ]
+    }
+  ]
+}
