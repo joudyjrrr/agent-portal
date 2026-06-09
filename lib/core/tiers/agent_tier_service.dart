@@ -17,6 +17,8 @@ class AgentTierService {
   List<AgentTier>? _tiers;
   List<AgentTierProgram>? _programs;
 
+  List<AgentTierProgram> get programs => _programs ?? const [];
+
   Future<void> ensureLoaded() async {
     if (_tiers != null) return;
 
@@ -28,8 +30,10 @@ class AgentTierService {
     for (final programJson in json['programs'] as List<dynamic>) {
       final programMap = programJson as Map<String, dynamic>;
       final programId = programMap['id'] as String;
-      final programLabelAr =
-          (programMap['label'] as Map<String, dynamic>)['ar'] as String;
+      final programLabelAr = (programMap['label'] as Map<String, dynamic>)['ar'] as String;
+      final programLabelEn =
+          (programMap['label'] as Map<String, dynamic>)['en'] as String? ??
+              programLabelAr;
 
       final programTiers = <AgentTier>[];
       for (final tierJson in programMap['tiers'] as List<dynamic>) {
@@ -46,6 +50,7 @@ class AgentTierService {
         AgentTierProgram(
           id: programId,
           labelAr: programLabelAr,
+          labelEn: programLabelEn,
           tiers: programTiers,
         ),
       );

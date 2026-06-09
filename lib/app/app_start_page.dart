@@ -13,7 +13,7 @@ class AppStartPage extends StatelessWidget {
     final hasToken = await TokenStorage.hasValidToken();
     if (!hasToken) return false;
 
-    await AppSession.instance.ensureAuthCheck();
+    await AppSession.instance.ensureAuthCheck(forceRefresh: true);
     return true;
   }
 

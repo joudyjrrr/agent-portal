@@ -1,0 +1,26 @@
+abstract final class ArabCountries {
+  static const list = [
+    'Algeria',
+    'Bahrain',
+    'Comoros',
+    'Djibouti',
+    'Egypt',
+    'Iraq',
+    'Jordan',
+    'Kuwait',
+    'Lebanon',
+    'Libya',
+    'Mauritania',
+    'Morocco',
+    'Oman',
+    'Palestine',
+    'Qatar',
+    'Saudi Arabia',
+    'Somalia',
+    'Sudan',
+    'Syria',
+    'Tunisia',
+    'UAE',
+    'Yemen',
+  ];
+}

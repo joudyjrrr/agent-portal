@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/config/debug_config.dart';
+import '../../core/constants/app_assets.dart';
 import '../../core/locale/app_strings.dart';
 import '../../core/locale/locale_controller.dart';
-import '../../core/constants/app_assets.dart';
 import '../../core/session/app_session.dart';
 import '../../core/theme/app_colors.dart';
 import '../home/home_page.dart';
@@ -88,10 +87,7 @@ class _LoginPageState extends State<LoginPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (DebugConfig.enableLoginVideo)
-              const VideoBackground(asset: AppAssets.loginVideo)
-            else
-              const ColoredBox(color: AppColors.navyDark),
+            const VideoBackground(asset: AppAssets.loginVideo),
             ColoredBox(color: AppColors.navyDark.withValues(alpha: 0.45)),
             SafeArea(
               child: Center(

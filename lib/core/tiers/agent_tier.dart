@@ -2,21 +2,25 @@ class AgentTierProgram {
   const AgentTierProgram({
     required this.id,
     required this.labelAr,
+    required this.labelEn,
     required this.tiers,
   });
 
   final String id;
   final String labelAr;
+  final String labelEn;
   final List<AgentTier> tiers;
 
   factory AgentTierProgram.fromJson(Map<String, dynamic> json) {
     final programId = json['id'] as String;
-    final programLabelAr =
-        (json['label'] as Map<String, dynamic>)['ar'] as String;
+    final label = json['label'] as Map<String, dynamic>;
+    final programLabelAr = label['ar'] as String;
+    final programLabelEn = label['en'] as String? ?? programLabelAr;
 
     return AgentTierProgram(
       id: programId,
       labelAr: programLabelAr,
+      labelEn: programLabelEn,
       tiers: (json['tiers'] as List<dynamic>)
           .map(
             (tier) => AgentTier.fromJson(

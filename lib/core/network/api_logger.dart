@@ -1,28 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:logger/logger.dart';
 
 abstract final class ApiLogger {
-  static final Logger _logger = Logger(
-    printer: PrettyPrinter(
-      methodCount: 0,
-      errorMethodCount: 0,
-      lineLength: 90,
-      colors: true,
-      printEmojis: true,
-      dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
-    ),
-    level: kDebugMode ? Level.debug : Level.warning,
-  );
-
   static void request({
     required String method,
     required String url,
     Map<String, String>? headers,
     Object? body,
   }) {
-    _logger.i(
+    if (!kDebugMode) return;
+    debugPrint(
       _box(
         title: 'REQUEST  $method',
         lines: [
@@ -42,19 +30,16 @@ abstract final class ApiLogger {
     required String body,
     required Duration duration,
   }) {
-    final log = _box(
-      title: 'RESPONSE $method  [$statusCode]  (${duration.inMilliseconds}ms)',
-      lines: [
-        'URL: $url',
-        'Body:\n${_formatBody(body)}',
-      ],
+    if (!kDebugMode) return;
+    debugPrint(
+      _box(
+        title: 'RESPONSE $method  [$statusCode]  (${duration.inMilliseconds}ms)',
+        lines: [
+          'URL: $url',
+          'Body:\n${_formatBody(body)}',
+        ],
+      ),
     );
-
-    if (statusCode >= 200 && statusCode < 300) {
-      _logger.d(log);
-    } else {
-      _logger.w(log);
-    }
   }
 
   static void error({
@@ -63,7 +48,8 @@ abstract final class ApiLogger {
     required Object error,
     Duration? duration,
   }) {
-    _logger.e(
+    if (!kDebugMode) return;
+    debugPrint(
       _box(
         title: 'API ERROR  $method',
         lines: [

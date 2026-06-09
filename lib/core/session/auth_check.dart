@@ -4,12 +4,16 @@ class AuthCheck {
     required this.agencyName,
     required this.agentName,
     required this.accountNumber,
+    required this.tour,
   });
 
   final int agentRankId;
   final String agencyName;
   final String agentName;
   final int accountNumber;
+
+  /// When `false`, the general tour invite should be shown.
+  final bool tour;
 
   factory AuthCheck.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic>
@@ -21,6 +25,7 @@ class AuthCheck {
       agencyName: data['agency_name'] as String? ?? '',
       agentName: data['agent_name'] as String? ?? '',
       accountNumber: _parseInt(data['account_number'] ?? data['agency_number']),
+      tour: _parseBool(data['tour']),
     );
   }
 
@@ -29,6 +34,17 @@ class AuthCheck {
     if (value is num) return value.toInt();
     if (value is String) return int.tryParse(value) ?? 0;
     return 0;
+  }
+
+  static bool _parseBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      final normalized = value.trim().toLowerCase();
+      if (normalized == 'true' || normalized == '1') return true;
+      if (normalized == 'false' || normalized == '0') return false;
+    }
+    return false;
   }
 }
 

@@ -5,15 +5,17 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 
-class AppDrawer extends StatefulWidget {
-  const AppDrawer({super.key});
+class AppDrawer extends StatelessWidget {
+  const AppDrawer({
+    super.key,
+    required this.selectedIndex,
+    required this.onItemSelected,
+    this.dashboardItemKey,
+  });
 
-  @override
-  State<AppDrawer> createState() => _AppDrawerState();
-}
-
-class _AppDrawerState extends State<AppDrawer> {
-  int _selectedIndex = 0;
+  final int selectedIndex;
+  final ValueChanged<int> onItemSelected;
+  final GlobalKey? dashboardItemKey;
 
   static const _icons = [
     Icons.grid_view_rounded,
@@ -79,14 +81,17 @@ class _AppDrawerState extends State<AppDrawer> {
                     children: [
                       for (var i = 0; i < _icons.length; i++) ...[
                         if (i > 0) const SizedBox(height: 4),
-                        _DrawerTile(
-                          icon: _icons[i],
-                          title: _titles[i],
-                          isSelected: _selectedIndex == i,
-                          onTap: () {
-                            setState(() => _selectedIndex = i);
-                            Navigator.pop(context);
-                          },
+                        KeyedSubtree(
+                          key: i == 0 ? dashboardItemKey : null,
+                          child: _DrawerTile(
+                            icon: _icons[i],
+                            title: _titles[i],
+                            isSelected: selectedIndex == i,
+                            onTap: () {
+                              onItemSelected(i);
+                              Navigator.pop(context);
+                            },
+                          ),
                         ),
                       ],
                       Padding(
