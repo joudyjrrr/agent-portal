@@ -8,41 +8,8 @@ import '../data/publishing_submissions_repository.dart';
 import '../models/publishing_platform.dart';
 import '../models/publishing_submission_item.dart';
 import '../models/publishing_task.dart';
-
-const Color _dialogBg = Color(0xFF0B1220);
-const Color _headerBg = Color(0xFF101827);
-const Color _cardBg = Color(0xFF121A2B);
-const Color _urlBoxBg = Color(0x667F1D1D);
-const Color _mutedText = Color(0x8CFFFFFF);
-
-Future<void> showPublishingMySubmissionsDialog(
-  BuildContext context, {
-  required PublishingTask task,
-}) {
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
-    transitionDuration: const Duration(milliseconds: 280),
-    pageBuilder: (context, animation, secondaryAnimation) {
-      return PublishingMySubmissionsDialog(task: task);
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final slide = Tween<Offset>(
-        begin: const Offset(1, 0),
-        end: Offset.zero,
-      ).animate(
-        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-      );
-
-      return SlideTransition(
-        position: slide,
-        child: FadeTransition(opacity: animation, child: child),
-      );
-    },
-  );
-}
+import 'publishing_dialog_transition.dart';
+import 'tasks_offers_dialog_shell.dart';
 
 class PublishingMySubmissionsDialog extends StatefulWidget {
   const PublishingMySubmissionsDialog({super.key, required this.task});
@@ -111,102 +78,50 @@ class _PublishingMySubmissionsDialogState
       builder: (context, _) {
         final arabic = LocaleController.instance.isArabic;
 
-        return Directionality(
-          textDirection: LocaleController.instance.textDirection,
-          child: Dialog(
-            backgroundColor: _dialogBg,
-            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-            alignment: AlignmentDirectional.center,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
-              side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 420.w, maxHeight: 0.82.sh),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: EdgeInsetsDirectional.fromSTEB(14.w, 8.h, 8.w, 12.h),
-                    decoration: BoxDecoration(
-                      color: _headerBg,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.white.withValues(alpha: 0.08),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${AppStrings.mySubmissionsHistory} • ${widget.task.name}',
-                            textAlign: TextAlign.start,
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            color: AppColors.white.withValues(alpha: 0.7),
-                            size: 20.sp,
-                          ),
-                        ),
-                      ],
-                    ),
+        return TasksOffersDialogShell(
+          title:
+              '${AppStrings.mySubmissionsHistory} • ${AppStrings.publishingTaskName(widget.task.name)}',
+          body: _loading
+              ? Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48.h),
+                  child: const Center(
+                    child: CircularProgressIndicator(color: AppColors.teal),
                   ),
-                  Flexible(
-                    child: _loading
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.teal,
-                              ),
-                            ),
-                          )
-                        : _error != null
-                            ? _MessageState(
-                                message: _error!,
-                                onRetry: _load,
-                              )
-                            : _items.isEmpty
-                                ? _MessageState(
-                                    message: AppStrings.noSubmissionsHistory,
-                                  )
-                                : ListView.separated(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.w,
-                                      14.h,
-                                      14.w,
-                                      14.h,
-                                    ),
-                                    itemCount: _items.length,
-                                    separatorBuilder: (_, _) =>
-                                        SizedBox(height: 10.h),
-                                    itemBuilder: (context, index) {
-                                      return _SubmissionHistoryCard(
-                                        item: _items[index],
-                                        arabic: arabic,
-                                      );
-                                    },
-                                  ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+                )
+              : _error != null
+                  ? _MessageState(message: _error!, onRetry: _load)
+                  : _items.isEmpty
+                      ? _MessageState(message: AppStrings.noSubmissionsHistory)
+                      : ListView.separated(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            14.w,
+                            14.h,
+                            14.w,
+                            14.h,
+                          ),
+                          itemCount: _items.length,
+                          separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                          itemBuilder: (context, index) {
+                            return _SubmissionHistoryCard(
+                              item: _items[index],
+                              arabic: arabic,
+                            );
+                          },
+                        ),
         );
       },
     );
   }
+}
+
+Future<void> showPublishingMySubmissionsDialog(
+  BuildContext context, {
+  required PublishingTask task,
+}) {
+  return showPublishingSlideDialog<void>(
+    context,
+    child: PublishingMySubmissionsDialog(task: task),
+  );
 }
 
 class _MessageState extends StatelessWidget {
@@ -228,7 +143,7 @@ class _MessageState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: _mutedText, fontSize: 13.sp),
+            style: TextStyle(color: tasksOffersMutedText, fontSize: 13.sp),
           ),
           if (onRetry != null) ...[
             SizedBox(height: 10.h),
@@ -268,10 +183,8 @@ class _SubmissionHistoryCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: tasksOffersTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,6 +192,12 @@ class _SubmissionHistoryCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _StatusBadge(
+                label: statusStyle.label,
+                color: statusStyle.color,
+                background: statusStyle.background,
+              ),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -286,7 +205,7 @@ class _SubmissionHistoryCard extends StatelessWidget {
                     Text(
                       AppStrings.platformLabel,
                       style: TextStyle(
-                        color: _mutedText,
+                        color: tasksOffersMutedText,
                         fontSize: 11.sp,
                       ),
                     ),
@@ -326,18 +245,13 @@ class _SubmissionHistoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              _StatusBadge(
-                label: statusStyle.label,
-                color: statusStyle.color,
-                background: statusStyle.background,
-              ),
             ],
           ),
           SizedBox(height: 10.h),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: _urlBoxBg,
+              color: tasksOffersUrlBoxBg,
               borderRadius: BorderRadius.circular(10.r),
               border: Border.all(
                 color: AppColors.white.withValues(alpha: 0.08),
@@ -376,7 +290,7 @@ class _SubmissionHistoryCard extends StatelessWidget {
               children: [
                 Text(
                   AppStrings.submissionTimeLabel,
-                  style: TextStyle(color: _mutedText, fontSize: 10.sp),
+                  style: TextStyle(color: tasksOffersMutedText, fontSize: 10.sp),
                 ),
                 SizedBox(width: 6.w),
                 Text(

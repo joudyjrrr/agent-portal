@@ -17,6 +17,7 @@ class StagePathSection {
 
 class StagePathTierItem {
   const StagePathTierItem({
+    required this.tierId,
     required this.tierRankId,
     required this.tierName,
     required this.programLabel,
@@ -30,6 +31,7 @@ class StagePathTierItem {
     this.showExclusiveBannerBefore = false,
   });
 
+  final String tierId;
   final int tierRankId;
   final String tierName;
   final String programLabel;
@@ -62,7 +64,7 @@ class StagePathProgressItem {
   String get percentText => '${(progress * 100).round()}%';
 }
 
-enum StagePathTierState { completed, current, next, locked }
+enum StagePathTierState { completed, current, next, upcoming, locked }
 
 enum StagePathProgressIcon { clients, funded }
 

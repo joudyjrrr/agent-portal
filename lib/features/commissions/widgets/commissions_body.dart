@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../clients/models/clients_tour_content.dart';
 import '../../clients/widgets/clients_tour_overlay.dart';
@@ -16,6 +17,10 @@ import 'commission_card.dart';
 import 'commissions_stats_dialog.dart';
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
+
+const double _kHeaderRadius = 16;
+const double _kHeaderIconBox = 30;
+const double _kHeaderIconSize = 15;
 
 class CommissionsBody extends StatefulWidget {
   const CommissionsBody({super.key});
@@ -47,6 +52,7 @@ class _CommissionsBodyState extends State<CommissionsBody> {
   String? _error;
   CommissionsPage? _page;
   int _currentPage = 1;
+  int _perPage = 24;
   ClientsTourContent? _tourContent;
 
   @override
@@ -80,6 +86,7 @@ class _CommissionsBodyState extends State<CommissionsBody> {
     try {
       final result = await _repository.fetchCommissions(
         page: page,
+        perPage: _perPage,
         filters: _filters,
       );
 
@@ -232,9 +239,19 @@ class _CommissionsBodyState extends State<CommissionsBody> {
 
   void _goToPage(int page) {
     if (_page == null) return;
-    final lastPage = _page!.lastPage == 0 ? 1 : _page!.lastPage;
+    final lastPage = resolvePaginationLastPage(
+      lastPage: _page!.lastPage,
+      total: _page!.total,
+      perPage: _perPage,
+    );
     if (page < 1 || page > lastPage || page == _currentPage) return;
     _load(page: page);
+  }
+
+  void _changePerPage(int perPage) {
+    if (perPage == _perPage) return;
+    setState(() => _perPage = perPage);
+    _load(page: 1);
   }
 
   @override
@@ -273,7 +290,11 @@ class _CommissionsBodyState extends State<CommissionsBody> {
 
         final page = _page!;
         final items = page.items;
-        final lastPage = page.lastPage == 0 ? 1 : page.lastPage;
+        final lastPage = resolvePaginationLastPage(
+          lastPage: page.lastPage,
+          total: page.total,
+          perPage: _perPage,
+        );
 
         return Stack(
           children: [
@@ -350,9 +371,10 @@ class _CommissionsBodyState extends State<CommissionsBody> {
                       child: AppPaginationBar(
                         currentPage: _currentPage,
                         lastPage: lastPage,
-                        perPage: page.perPage == 0 ? 20 : page.perPage,
+                        perPage: _perPage,
                         onPrevious: () => _goToPage(_currentPage - 1),
                         onNext: () => _goToPage(_currentPage + 1),
+                        onPerPageChanged: _changePerPage,
                       ),
                     ),
                   ),
@@ -424,130 +446,169 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _IconBtn(
-                  icon: Icons.help_outline_rounded,
-                  onTap: onTourTap,
-                  active: tourLoading,
-                ),
-                SizedBox(width: 6.w),
-                KeyedSubtree(
-                  key: statsButtonKey,
-                  child: _IconBtn(
-                    icon: Icons.pie_chart_outline_rounded,
-                    onTap: onStatsTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
-                SizedBox(width: 6.w),
-                Expanded(
-                  child: KeyedSubtree(
-                    key: filtersKey,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.ltr,
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         _IconBtn(
-                          icon: Icons.calendar_month_outlined,
-                          onTap: onDateFilterTap,
-                          active: dateFilterActive,
+                          icon: Icons.help_outline_rounded,
+                          onTap: onTourTap,
+                          active: tourLoading,
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: 4.w),
+                        KeyedSubtree(
+                          key: statsButtonKey,
+                          child: _IconBtn(
+                            icon: Icons.pie_chart_outline_rounded,
+                            onTap: onStatsTap,
+                          ),
+                        ),
+                        SizedBox(width: 4.w),
                         Expanded(
-                          child: TextField(
-                            controller: searchController,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.search,
-                            onSubmitted: onSearchSubmitted,
-                            textDirection: TextDirection.ltr,
-                            textAlign: TextAlign.left,
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 11.sp,
-                            ),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              hintText: AppStrings.searchByAccountNumber,
-                              hintStyle: TextStyle(
-                                color: AppColors.white.withValues(alpha: 0.35),
-                                fontSize: 11.sp,
-                              ),
-                              filled: true,
-                              fillColor: AppColors.white.withValues(alpha: 0.1),
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 8.h,
-                              ),
-                              suffixIcon: showClearSearch
-                                  ? IconButton(
-                                      onPressed: onClearSearch,
-                                      icon: Icon(
-                                        Icons.close_rounded,
-                                        color: AppColors.accentRed
-                                            .withValues(alpha: 0.9),
-                                        size: 16.sp,
+                          child: KeyedSubtree(
+                            key: filtersKey,
+                            child: Row(
+                              children: [
+                                _IconBtn(
+                                  icon: Icons.calendar_month_outlined,
+                                  onTap: onDateFilterTap,
+                                  active: dateFilterActive,
+                                ),
+                                SizedBox(width: 6.w),
+                                Expanded(
+                                  child: TextField(
+                                    controller: searchController,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.search,
+                                    onSubmitted: onSearchSubmitted,
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                      color: AppColors.white.withValues(alpha: 0.92),
+                                      fontSize: 10.sp,
+                                    ),
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      hintText: AppStrings.searchByAccountNumber,
+                                      hintStyle: TextStyle(
+                                        color: AppColors.white.withValues(alpha: 0.35),
+                                        fontSize: 10.sp,
                                       ),
-                                      padding: EdgeInsets.zero,
-                                      constraints: BoxConstraints(
-                                        minWidth: 28.w,
-                                        minHeight: 28.w,
+                                      filled: true,
+                                      fillColor: AppColors.white.withValues(alpha: 0.04),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 8.w,
+                                        vertical: 6.h,
                                       ),
-                                    )
-                                  : null,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.teal.withValues(alpha: 0.45),
+                                      suffixIcon: showClearSearch
+                                          ? IconButton(
+                                              onPressed: onClearSearch,
+                                              icon: Icon(
+                                                Icons.close_rounded,
+                                                color: AppColors.accentRed
+                                                    .withValues(alpha: 0.9),
+                                                size: 14.sp,
+                                              ),
+                                              padding: EdgeInsets.zero,
+                                              constraints: BoxConstraints(
+                                                minWidth: 24.w,
+                                                minHeight: 24.w,
+                                              ),
+                                            )
+                                          : null,
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                          color: AppColors.white.withValues(alpha: 0.1),
+                                        ),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                          color: AppColors.white.withValues(alpha: 0.1),
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8.r),
+                                        borderSide: BorderSide(
+                                          color: AppColors.teal.withValues(alpha: 0.55),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.teal.withValues(alpha: 0.45),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.teal.withValues(alpha: 0.7),
-                                ),
-                              ),
+                              ],
                             ),
                           ),
+                        ),
+                        SizedBox(width: 10.w),
+                        KeyedSubtree(
+                          key: totalStatsKey,
+                          child: _TotalProfitSummary(totalProfit: totalProfit),
                         ),
                       ],
                     ),
                   ),
-                ),
-                SizedBox(width: 18.w),
-                KeyedSubtree(
-                  key: totalStatsKey,
-                  child: _TotalProfitSummary(totalProfit: totalProfit),
-                ),
-              ],
+                  if (dateFilter != null) ...[
+                    SizedBox(height: 8.h),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.white.withValues(alpha: 0.08),
+                    ),
+                    SizedBox(height: 8.h),
+                    dateFilter!,
+                  ],
+                ],
+              ),
             ),
-          ),
-          if (dateFilter != null) ...[
-            SizedBox(height: 10.h),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.white.withValues(alpha: 0.08),
-            ),
-            SizedBox(height: 10.h),
-            dateFilter!,
           ],
-        ],
+        ),
       ),
     );
   }
@@ -570,9 +631,9 @@ class _DateFilterChip extends StatelessWidget {
         '${CommissionsFilters.displayChipDate(from)} ${AppStrings.dateRangeTo} ${CommissionsFilters.displayChipDate(to)}';
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: AppColors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
@@ -582,31 +643,31 @@ class _DateFilterChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.85),
-                fontSize: 11.sp,
+                color: AppColors.white.withValues(alpha: 0.8),
+                fontSize: 10.sp,
               ),
             ),
           ),
           Material(
-            color: AppColors.accentRed.withValues(alpha: 0.12),
+            color: AppColors.accentRed.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6.r),
             child: InkWell(
               onTap: onClear,
               borderRadius: BorderRadius.circular(6.r),
               child: Container(
-                width: 24.w,
-                height: 24.w,
+                width: 22.w,
+                height: 22.w,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6.r),
                   border: Border.all(
-                    color: AppColors.accentRed.withValues(alpha: 0.35),
+                    color: AppColors.accentRed.withValues(alpha: 0.28),
                   ),
                 ),
                 child: Icon(
                   Icons.close_rounded,
-                  color: AppColors.accentRed,
-                  size: 14.sp,
+                  color: AppColors.accentRed.withValues(alpha: 0.9),
+                  size: 12.sp,
                 ),
               ),
             ),
@@ -631,8 +692,8 @@ class _TotalProfitSummary extends StatelessWidget {
         Text(
           AppStrings.totalCommissions,
           style: TextStyle(
-            color: AppColors.white.withValues(alpha: 0.65),
-            fontSize: 10.sp,
+            color: AppColors.white.withValues(alpha: 0.55),
+            fontSize: 11.sp,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -643,19 +704,23 @@ class _TotalProfitSummary extends StatelessWidget {
             Text(
               totalProfit,
               style: TextStyle(
-                color: AppColors.white,
-                fontSize: 16.sp,
+                color: AppColors.white.withValues(alpha: 0.95),
+                fontSize: 13.sp,
                 fontWeight: FontWeight.w700,
                 height: 1.1,
               ),
             ),
-            SizedBox(width: 5.w),
+            SizedBox(width: 4.w),
             Container(
-              width: 7.w,
-              height: 7.w,
-              decoration: const BoxDecoration(
-                color: Color(0xFF15803D),
+              width: 5.w,
+              height: 5.w,
+              decoration: BoxDecoration(
+                color: const Color(0xFF86EFAC),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFF0A0F24),
+                  width: 1,
+                ),
               ),
             ),
           ],
@@ -678,28 +743,33 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = active ? const Color(0xFF15803D) : AppColors.white;
+    final iconColor = active
+        ? const Color(0xFF86EFAC)
+        : AppColors.white.withValues(alpha: 0.92);
     final borderColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.45)
+        ? const Color(0xFF86EFAC).withValues(alpha: 0.35)
         : AppColors.white.withValues(alpha: 0.1);
     final bgColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.12)
-        : AppColors.white.withValues(alpha: 0.1);
+        ? const Color(0x1A22C55E)
+        : AppColors.white.withValues(alpha: 0.04);
 
     return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(8.r),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 32.w,
-          height: 32.w,
+          width: _kHeaderIconBox,
+          height: _kHeaderIconBox,
           decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: borderColor),
           ),
-          child: Icon(icon, color: iconColor, size: 16.sp),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: _kHeaderIconSize),
         ),
       ),
     );

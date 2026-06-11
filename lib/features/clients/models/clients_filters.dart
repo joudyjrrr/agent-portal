@@ -37,6 +37,36 @@ class ClientsFilters {
       kyc != null ||
       realFunded != null;
 
+  List<ClientsFilterKey> get activeKeys {
+    final keys = <ClientsFilterKey>[];
+    if (name.isNotEmpty) keys.add(ClientsFilterKey.name);
+    if (accountNumber.isNotEmpty) keys.add(ClientsFilterKey.accountNumber);
+    if (country.isNotEmpty) keys.add(ClientsFilterKey.country);
+    if (email.isNotEmpty) keys.add(ClientsFilterKey.email);
+    if (accountsCount.isNotEmpty) keys.add(ClientsFilterKey.accountsCount);
+    if (hasBonus != null) keys.add(ClientsFilterKey.hasBonus);
+    if (funded != null) keys.add(ClientsFilterKey.funded);
+    if (isReferred != null) keys.add(ClientsFilterKey.isReferred);
+    if (kyc != null) keys.add(ClientsFilterKey.kyc);
+    if (realFunded != null) keys.add(ClientsFilterKey.realFunded);
+    return keys;
+  }
+
+  ClientsFilters clearKey(ClientsFilterKey key) {
+    return switch (key) {
+      ClientsFilterKey.name => copyWith(name: ''),
+      ClientsFilterKey.accountNumber => copyWith(accountNumber: ''),
+      ClientsFilterKey.country => copyWith(country: ''),
+      ClientsFilterKey.email => copyWith(email: ''),
+      ClientsFilterKey.accountsCount => copyWith(accountsCount: ''),
+      ClientsFilterKey.hasBonus => copyWith(clearHasBonus: true),
+      ClientsFilterKey.funded => copyWith(clearFunded: true),
+      ClientsFilterKey.isReferred => copyWith(clearIsReferred: true),
+      ClientsFilterKey.kyc => copyWith(clearKyc: true),
+      ClientsFilterKey.realFunded => copyWith(clearRealFunded: true),
+    };
+  }
+
   ClientsFilters copyWith({
     String? name,
     String? accountNumber,
@@ -89,4 +119,17 @@ class ClientsFilters {
 
     return body;
   }
+}
+
+enum ClientsFilterKey {
+  name,
+  accountNumber,
+  country,
+  email,
+  accountsCount,
+  hasBonus,
+  funded,
+  isReferred,
+  kyc,
+  realFunded,
 }

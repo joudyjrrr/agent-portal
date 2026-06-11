@@ -163,10 +163,72 @@ abstract final class AppStrings {
   static String get dailyPeriod => _ar ? 'يومي' : 'Daily';
   static String get submitTask => _ar ? 'تقديم' : 'Submit';
   static String get mySubmissions => _ar ? 'مشاركاتي' : 'My Submissions';
+  static String companyRequests(int count) =>
+      _ar ? 'طلبات الشركة ($count)' : 'Company Requests ($count)';
+  static String get companyRequestsDialogTitle =>
+      _ar ? 'طلبات الشركة' : 'Company Requests';
+  static String get platformLockedByCompanyRequest => _ar
+      ? 'المنصة محددة من طلب الشركة'
+      : 'Platform is set by the company request';
+  static String get noCompanyRequests =>
+      _ar ? 'لا توجد طلبات شركة حالياً' : 'No company requests right now';
   static String get noPublishingTasks =>
       _ar ? 'لا توجد مهام' : 'No tasks available';
   static String get loadPublishingTasksError =>
       _ar ? 'تعذر تحميل المهام' : 'Failed to load tasks';
+  static String publishingTaskName(String apiName) {
+    if (_ar) return apiName;
+    final name = apiName.trim();
+    if (name.isEmpty) return apiName;
+
+    if (name.contains('المنشورات اليومية') ||
+        name.contains('النشر اليومي') ||
+        name.contains('اليومي')) {
+      return 'Daily Posts';
+    }
+    if (name.contains('التحليل الأسبوعي') ||
+        name.contains('التحليل الاسبوعي') ||
+        (name.contains('التحليل') &&
+            (name.contains('الأسبوعي') || name.contains('الاسبوعي')))) {
+      return 'Weekly Analysis';
+    }
+    if (name.contains('اثبات') ||
+        name.contains('الترحيبي') ||
+        name.contains('بونص ترحيبي')) {
+      return 'Welcome Bonus Proof';
+    }
+    if (name.contains('ريلز') ||
+        name.contains('ريلزات') ||
+        name.contains('تفاعلي')) {
+      return 'Interactive Reels';
+    }
+    if (name.contains('ندوة') || name.contains('ندوات')) {
+      return 'Seminar';
+    }
+    if (name.contains('تعاون')) {
+      return 'Collaboration';
+    }
+    if (name.contains('طلبات') && name.contains('الشركة')) {
+      return 'Company Requests';
+    }
+    if (name.contains('اختيار') ||
+        name.contains('انزو') ||
+        name.contains('إنزو') ||
+        name.contains('اسباب') ||
+        name.contains('أسباب')) {
+      return 'Enzo Reasons';
+    }
+    if (name.contains('المدرسة') ||
+        name.contains('تعليمي') ||
+        name.contains('تعليمية') ||
+        name.contains('المادة التعليمية')) {
+      return 'School Material';
+    }
+    if (name.contains('سحب') || name.contains('السحب')) {
+      return 'Withdrawal Proof';
+    }
+    return apiName;
+  }
   static String get submitPostTitle => _ar ? 'تقديم منشور' : 'Submit Post';
   static String get selectPlatform =>
       _ar ? 'اختر المنصة' : 'Select Platform';
@@ -192,6 +254,7 @@ abstract final class AppStrings {
   static String get platformLabel => _ar ? 'المنصة:' : 'Platform:';
   static String get submissionTimeLabel =>
       _ar ? 'وقت التقديم:' : 'Submitted at:';
+  static String get sharedAtLabel => _ar ? 'وقت المشاركة:' : 'Shared at:';
   static String get submissionStatusPending =>
       _ar ? 'قيد الانتظار' : 'Pending';
   static String get submissionStatusSubmitted => _ar ? 'مُرسل' : 'Submitted';
@@ -347,6 +410,8 @@ abstract final class AppStrings {
 
   static String get stageCompletedBadge => _ar ? 'مكتملة' : 'Completed';
 
+  static String get stageLockedBadge => _ar ? 'مقفولة' : 'Locked';
+
   static String get stageRequirements => _ar ? 'المتطلبات' : 'Requirements';
 
   static String get stageBenefits => _ar ? 'المزايا' : 'Benefits';
@@ -430,6 +495,17 @@ abstract final class AppStrings {
   static String get depositingTrader =>
       _ar ? 'مودع متداول' : 'Depositing Trader';
   static String get nonDepositor => _ar ? 'غير مودع' : 'Non-depositor';
+  static String get tradingAccounts =>
+      _ar ? 'حسابات التداول' : 'Trading Accounts';
+  static String get openingDate => _ar ? 'تاريخ الفتح' : 'Opening Date';
+  static String get lastAccess => _ar ? 'آخر دخول' : 'Last Access';
+  static String get bonus => _ar ? 'البونص' : 'Bonus';
+  static String get accountLabel => _ar ? 'الحساب' : 'Account';
+  static String get activeStatus => _ar ? 'نشط' : 'Active';
+  static String get archivedStatus => _ar ? 'مؤرشف' : 'Archived';
+  static String get loadClientAccountError => _ar
+      ? 'تعذر تحميل بيانات العميل'
+      : 'Failed to load client details';
   static String get loadClientsError =>
       _ar ? 'تعذر تحميل العملاء' : 'Failed to load clients';
   static String get loadSubAgentsError =>
@@ -493,6 +569,9 @@ abstract final class AppStrings {
   static String get filters => _ar ? 'الفلاتر' : 'Filters';
   static String get applyFilters =>
       _ar ? 'تطبيق الفلاتر' : 'Apply Filters';
+  static String get clearAllFilters =>
+      _ar ? 'مسح الفلاتر' : 'Clear Filters';
+  static String get clearFilter => _ar ? 'إلغاء الفلتر' : 'Clear filter';
   static String get country => _ar ? 'الدولة' : 'Country';
   static String get allCountries => _ar ? 'الكل' : 'All';
   static String get hasBonus => _ar ? 'لديه بونص' : 'Has Bonus';
@@ -540,7 +619,6 @@ abstract final class AppStrings {
   static String get timelineOut => _ar ? 'خروج' : 'Out';
   static String get sourceLabel => _ar ? 'المصدر' : 'Source';
   static String get typeLabel => _ar ? 'النوع' : 'Type';
-  static String get accountLabel => _ar ? 'الحساب' : 'Account';
   static String get today => _ar ? 'اليوم' : 'Today';
   static String get thisWeek => _ar ? 'أسبوع' : 'Week';
   static String get thisMonth => _ar ? 'شهر' : 'Month';

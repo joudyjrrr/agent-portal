@@ -83,7 +83,7 @@ class CommissionStatsPage {
     final parts = period.split('-');
     if (parts.length == 2) {
       final month = int.tryParse(parts[1]) ?? date.month;
-      return DateLabels.monthYear(DateTime(2000, month)).split(' ').first;
+      return DateLabels.shortMonth(month);
     }
     return DateLabels.chartLabel(date);
   }

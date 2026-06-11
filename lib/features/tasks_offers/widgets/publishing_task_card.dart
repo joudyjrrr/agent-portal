@@ -24,6 +24,7 @@ class PublishingTaskCard extends StatefulWidget {
     this.onUpgradeToExclusive,
     this.onSubmit,
     this.onMySubmissions,
+    this.onCompanyRequests,
     this.onRequestDailyPost,
     this.onIncompleteDailyShares,
     this.activeDailySharesCount = 0,
@@ -34,6 +35,7 @@ class PublishingTaskCard extends StatefulWidget {
   final VoidCallback? onUpgradeToExclusive;
   final VoidCallback? onSubmit;
   final VoidCallback? onMySubmissions;
+  final VoidCallback? onCompanyRequests;
   final VoidCallback? onRequestDailyPost;
   final VoidCallback? onIncompleteDailyShares;
   final int activeDailySharesCount;
@@ -145,7 +147,7 @@ class _PublishingTaskCardState extends State<PublishingTaskCard> {
                   ? () => setState(() => _overlayVisible = true)
                   : null,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 14.h),
+                padding: EdgeInsetsDirectional.fromSTEB(14.w, 12.h, 14.w, 14.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -238,7 +240,34 @@ class _PublishingTaskCardState extends State<PublishingTaskCard> {
                           ),
                         ],
                       ),
-                    ] else
+                    ] else if (task.hasCompanyRequests)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _CompanyRequestsButton(
+                              count: task.companyRequests.length,
+                              enabled: mySubmissionsEnabled,
+                              onTap: () => _handleAction(
+                                rankLocked: rankLocked,
+                                enabled: mySubmissionsEnabled,
+                                action: widget.onCompanyRequests,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: _MySubmissionsButton(
+                              enabled: mySubmissionsEnabled,
+                              onTap: () => _handleAction(
+                                rankLocked: rankLocked,
+                                enabled: mySubmissionsEnabled,
+                                action: widget.onMySubmissions,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
                       Row(
                         children: [
                           Expanded(
@@ -314,7 +343,7 @@ class _TaskHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      task.name,
+                      AppStrings.publishingTaskName(task.name),
                       textAlign: TextAlign.start,
                       style: TextStyle(
                         color: AppColors.white,
@@ -360,16 +389,18 @@ class _XpRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     return Transform.rotate(
-      angle: -0.785398,
+      angle: isRtl ? -0.785398 : 0.785398,
       child: Container(
         width: 92.w,
         padding: EdgeInsets.symmetric(vertical: 5.h),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+          gradient: LinearGradient(
+            begin: isRtl ? Alignment.centerRight : Alignment.centerLeft,
+            end: isRtl ? Alignment.centerLeft : Alignment.centerRight,
             colors: [_ribbonStart, _ribbonEnd],
           ),
           boxShadow: [
@@ -387,7 +418,7 @@ class _XpRibbon extends StatelessWidget {
                 text: 'XP ',
                 style: TextStyle(
                   color: AppColors.white.withValues(alpha: 0.92),
-                  fontSize: 8.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
                   height: 1,
                 ),
@@ -520,7 +551,7 @@ class _StatusChip extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                   color: color,
-                  fontSize: 9.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -622,6 +653,74 @@ class _DailyTealButton extends StatelessWidget {
   }
 }
 
+class _CompanyRequestsButton extends StatelessWidget {
+  const _CompanyRequestsButton({
+    required this.count,
+    required this.enabled,
+    this.onTap,
+  });
+
+  final int count;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor = enabled
+        ? const Color(0xFF0E4465).withValues(alpha: 0.55)
+        : AppColors.white.withValues(alpha: 0.14);
+    final background = enabled
+        ? const Color(0xFF084D5E)
+        : const Color(0xFF334155).withValues(alpha: 0.75);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12.r),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: borderColor, width: 1),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    AppStrings.companyRequests(count),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: enabled
+                          ? AppColors.white
+                          : AppColors.white.withValues(alpha: 0.45),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 6.w),
+                Icon(
+                  Icons.groups_rounded,
+                  color: enabled
+                      ? AppColors.white
+                      : AppColors.white.withValues(alpha: 0.45),
+                  size: 15.sp,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SubmitButton extends StatelessWidget {
   const _SubmitButton({
     required this.enabled,
@@ -672,15 +771,21 @@ class _SubmitButton extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 6.w),
-                Transform.rotate(
-                  angle: -0.785398,
-                  child: Icon(
-                    enabled ? Icons.send_rounded : Icons.warning_amber_rounded,
-                    color: enabled
-                        ? AppColors.white
-                        : AppColors.white.withValues(alpha: 0.45),
-                    size: 15.sp,
-                  ),
+                Builder(
+                  builder: (context) {
+                    final isRtl =
+                        Directionality.of(context) == TextDirection.rtl;
+                    return Transform.rotate(
+                      angle: isRtl ? -0.785398 : 0.785398,
+                      child: Icon(
+                        enabled ? Icons.send_rounded : Icons.warning_amber_rounded,
+                        color: enabled
+                            ? AppColors.white
+                            : AppColors.white.withValues(alpha: 0.45),
+                        size: 15.sp,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

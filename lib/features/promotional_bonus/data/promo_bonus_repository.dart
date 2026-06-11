@@ -9,9 +9,13 @@ import '../models/promo_bonus_cycle.dart';
 class PromoBonusRepository {
   Future<PromoBonusCyclesPage> fetchCycles({
     int page = 1,
+    int perPage = 24,
     int? status,
   }) async {
-    final params = <String, String>{'page': '$page'};
+    final params = <String, String>{
+      'page': '$page',
+      'forPage': '$perPage',
+    };
     if (status != null) {
       params['status'] = '$status';
     }

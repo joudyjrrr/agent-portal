@@ -13,17 +13,29 @@ const Color _commissionAccent = Color(0xFF22C55E);
 const Color _commissionValue = Color(0xFF4ADE80);
 const Color _transferAccent = Color(0xFF38BDF8);
 const Color _labelColor = Color(0xFFB0B8C8);
-const Color _statusGreen = Color(0xFF15803D);
-const Color _statusGreenBg = Color(0xFF0D2618);
+const Color _verifiedColor = Color(0xFF86EFAC);
+const Color _verifiedBg = Color(0x1A22C55E);
+const Color _unverifiedColor = Color(0xFFFCA5A5);
+const Color _unverifiedBg = Color(0x1AEF4444);
 
 class SubAgentCard extends StatelessWidget {
-  const SubAgentCard({super.key, required this.agent});
+  const SubAgentCard({
+    super.key,
+    required this.agent,
+    this.onTap,
+  });
 
   final SubAgentItem agent;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14.r),
+        child: Container(
       padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
         color: AppColors.navyDark,
@@ -41,11 +53,11 @@ class SubAgentCard extends StatelessWidget {
                     ? AppStrings.verifiedBadge
                     : AppStrings.unverifiedBadge,
                 color: agent.isVerified
-                    ? _statusGreen
-                    : const Color(0xFFF472B6),
+                    ? _verifiedColor
+                    : _unverifiedColor,
                 background: agent.isVerified
-                    ? _statusGreenBg
-                    : const Color(0xFF2A1218),
+                    ? _verifiedBg
+                    : _unverifiedBg,
               ),
               const Spacer(),
               _Badge(
@@ -122,6 +134,8 @@ class SubAgentCard extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
 }
@@ -144,7 +158,7 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(7.r),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Text(
         label,
@@ -218,7 +232,7 @@ class _MetricCell extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _labelColor,
-                          fontSize: 8.sp,
+                          fontSize: 11.sp,
                           height: 1.05,
                         ),
                       ),
@@ -231,7 +245,7 @@ class _MetricCell extends StatelessWidget {
                           maxLines: 1,
                           style: TextStyle(
                             color: valueColor,
-                            fontSize: 9.sp,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.w700,
                             height: 1.1,
                           ),

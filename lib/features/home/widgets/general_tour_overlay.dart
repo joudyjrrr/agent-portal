@@ -280,11 +280,9 @@ class _GeneralTourCard extends StatelessWidget {
               Row(
                 children: [
                   _TourButton(
-                    label: controller.isLast
-                        ? AppStrings.finish
-                        : AppStrings.next,
-                    filled: true,
-                    onTap: controller.next,
+                    label: AppStrings.previous,
+                    filled: false,
+                    onTap: controller.isFirst ? null : controller.previous,
                   ),
                   SizedBox(width: 16.w),
                   TextButton(
@@ -299,9 +297,11 @@ class _GeneralTourCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   _TourButton(
-                    label: AppStrings.previous,
-                    filled: false,
-                    onTap: controller.isFirst ? null : controller.previous,
+                    label: controller.isLast
+                        ? AppStrings.finish
+                        : AppStrings.next,
+                    filled: true,
+                    onTap: controller.next,
                   ),
                 ],
               ),

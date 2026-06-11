@@ -28,7 +28,7 @@ class StagePathService {
 
     final tiers = _displayTiers();
     final currentRankId = authCheck.agentRankId;
-    final nextRankId = _nextRankId(tiers, currentRankId);
+    final upcomingRankIds = _upcomingRankIds(tiers, currentRankId, count: 2);
 
     final items = <StagePathTierItem>[];
 
@@ -41,7 +41,7 @@ class StagePathService {
       final state = _stateFor(
         tierRankId: tier.agentRankId,
         currentRankId: currentRankId,
-        nextRankId: nextRankId,
+        upcomingRankIds: upcomingRankIds,
       );
 
       final program = _programFor(tier.programId);
@@ -65,6 +65,7 @@ class StagePathService {
 
       items.add(
         StagePathTierItem(
+          tierId: tier.id,
           tierRankId: tier.agentRankId,
           tierName: tierName,
           programLabel: programLabel,
@@ -109,11 +110,19 @@ class StagePathService {
     return null;
   }
 
-  int? _nextRankId(List<AgentTier> tiers, int currentRankId) {
+  List<int> _upcomingRankIds(
+    List<AgentTier> tiers,
+    int currentRankId, {
+    int count = 2,
+  }) {
+    final ids = <int>[];
     for (final tier in tiers) {
-      if (tier.agentRankId > currentRankId) return tier.agentRankId;
+      if (tier.agentRankId > currentRankId) {
+        ids.add(tier.agentRankId);
+        if (ids.length >= count) break;
+      }
     }
-    return null;
+    return ids;
   }
 
   String? _nextTierName(List<AgentTier> tiers, int currentRankId) {
@@ -128,11 +137,16 @@ class StagePathService {
   StagePathTierState _stateFor({
     required int tierRankId,
     required int currentRankId,
-    required int? nextRankId,
+    required List<int> upcomingRankIds,
   }) {
     if (tierRankId < currentRankId) return StagePathTierState.completed;
     if (tierRankId == currentRankId) return StagePathTierState.current;
-    if (tierRankId == nextRankId) return StagePathTierState.next;
+    if (upcomingRankIds.isNotEmpty && tierRankId == upcomingRankIds.first) {
+      return StagePathTierState.next;
+    }
+    if (upcomingRankIds.length > 1 && tierRankId == upcomingRankIds[1]) {
+      return StagePathTierState.upcoming;
+    }
     return StagePathTierState.locked;
   }
 

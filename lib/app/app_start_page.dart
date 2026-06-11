@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/session/app_session.dart';
+import '../core/session/session_guard.dart';
 import '../core/storage/token_storage.dart';
 import '../core/theme/app_colors.dart';
 import '../features/auth/login_page.dart';
@@ -13,8 +14,14 @@ class AppStartPage extends StatelessWidget {
     final hasToken = await TokenStorage.hasValidToken();
     if (!hasToken) return false;
 
-    await AppSession.instance.ensureAuthCheck(forceRefresh: true);
-    return true;
+    try {
+      await AppSession.instance.ensureAuthCheck(forceRefresh: true);
+      return true;
+    } on SessionExpiredException {
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

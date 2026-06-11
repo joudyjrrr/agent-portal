@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_labels.dart';
 import '../../clients/models/clients_tour_content.dart';
@@ -28,6 +29,10 @@ enum PromoBonusStatusFilter {
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
 
+const double _kHeaderRadius = 16;
+const double _kHeaderIconBox = 30;
+const double _kHeaderIconSize = 15;
+
 class PromotionalBonusBody extends StatefulWidget {
   const PromotionalBonusBody({super.key});
 
@@ -49,6 +54,7 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
   PromoBonusCyclesPage? _page;
   ClientsTourContent? _tourContent;
   int _currentPage = 1;
+  int _perPage = 24;
   PromoBonusStatusFilter _statusFilter = PromoBonusStatusFilter.all;
   DateTime? _dateFrom;
   DateTime? _dateTo;
@@ -68,6 +74,7 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
     try {
       final result = await _repository.fetchCycles(
         page: page,
+        perPage: _perPage,
         status: _statusFilter.apiValue,
       );
       if (!mounted) return;
@@ -93,9 +100,19 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
 
   void _goToPage(int page) {
     if (_page == null) return;
-    final lastPage = _page!.lastPage == 0 ? 1 : _page!.lastPage;
+    final lastPage = resolvePaginationLastPage(
+      lastPage: _page!.lastPage,
+      total: _page!.total,
+      perPage: _perPage,
+    );
     if (page < 1 || page > lastPage || page == _currentPage) return;
     _load(page: page);
+  }
+
+  void _changePerPage(int perPage) {
+    if (perPage == _perPage) return;
+    setState(() => _perPage = perPage);
+    _load(page: 1);
   }
 
   void _onStatusChanged(PromoBonusStatusFilter filter) {
@@ -299,7 +316,11 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
 
         final page = _page!;
         final items = _filteredCycles(page.cycles);
-        final lastPage = page.lastPage == 0 ? 1 : page.lastPage;
+        final lastPage = resolvePaginationLastPage(
+          lastPage: page.lastPage,
+          total: page.total,
+          perPage: _perPage,
+        );
         final hasDateFilter = _dateFrom != null || _dateTo != null;
         final hasStatusFilter = _statusFilter != PromoBonusStatusFilter.all;
 
@@ -399,9 +420,10 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
                   pagination: AppPaginationBar(
                     currentPage: _currentPage,
                     lastPage: lastPage,
-                    perPage: page.perPage == 0 ? 10 : page.perPage,
+                    perPage: _perPage,
                     onPrevious: () => _goToPage(_currentPage - 1),
                     onNext: () => _goToPage(_currentPage + 1),
+                    onPerPageChanged: _changePerPage,
                   ),
                 ),
               ],
@@ -443,33 +465,70 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
           children: [
-            _IconBtn(
-              icon: Icons.help_outline_rounded,
-              onTap: onTourTap,
-              active: tourLoading,
-              enabled: !tourLoading,
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
             ),
-            SizedBox(width: 6.w),
-            _IconBtn(
-              icon: Icons.calendar_month_outlined,
-              onTap: onDateFilterTap,
-              active: dateFilterActive,
-            ),
-            SizedBox(width: 6.w),
-            _StatusDropdown(
-              selected: statusFilter,
-              onChanged: onStatusChanged,
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StatusDropdown(
+                      selected: statusFilter,
+                      onChanged: onStatusChanged,
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  _IconBtn(
+                    icon: Icons.calendar_month_outlined,
+                    onTap: onDateFilterTap,
+                    active: dateFilterActive,
+                  ),
+                  SizedBox(width: 4.w),
+                  _IconBtn(
+                    icon: Icons.help_outline_rounded,
+                    onTap: onTourTap,
+                    active: tourLoading,
+                    enabled: !tourLoading,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -531,32 +590,30 @@ class _StatusDropdown extends StatelessWidget {
           ),
       ],
       child: Container(
-        width: 118.w,
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.06),
+          color: AppColors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(8.r),
           border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: AppColors.white.withValues(alpha: 0.65),
-              size: 18.sp,
-            ),
-            SizedBox(width: 8.w),
             Expanded(
               child: Text(
                 _labelFor(selected),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
+                textAlign: TextAlign.right,
                 style: TextStyle(
                   color: AppColors.white.withValues(alpha: 0.85),
-                  fontSize: 12.sp,
+                  fontSize: 10.sp,
                 ),
               ),
+            ),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.white.withValues(alpha: 0.65),
+              size: 14.sp,
             ),
           ],
         ),
@@ -577,45 +634,49 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: AppColors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.white.withValues(alpha: 0.85),
-                  fontSize: 11.sp,
-                ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: AppColors.white.withValues(alpha: 0.8),
+                fontSize: 10.sp,
               ),
             ),
-            Material(
-              color: AppColors.accentRed.withValues(alpha: 0.12),
+          ),
+          Material(
+            color: AppColors.accentRed.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(6.r),
+            child: InkWell(
+              onTap: onClear,
               borderRadius: BorderRadius.circular(6.r),
-              child: InkWell(
-                onTap: onClear,
-                borderRadius: BorderRadius.circular(6.r),
-                child: Container(
-                  width: 24.w,
-                  height: 24.w,
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.close_rounded,
-                    color: AppColors.accentRed,
-                    size: 14.sp,
+              child: Container(
+                width: 22.w,
+                height: 22.w,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(6.r),
+                  border: Border.all(
+                    color: AppColors.accentRed.withValues(alpha: 0.28),
                   ),
                 ),
+                child: Icon(
+                  Icons.close_rounded,
+                  color: AppColors.accentRed.withValues(alpha: 0.9),
+                  size: 12.sp,
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -636,28 +697,33 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = active ? const Color(0xFF15803D) : AppColors.white;
+    final iconColor = active
+        ? const Color(0xFF86EFAC)
+        : AppColors.white.withValues(alpha: 0.92);
     final borderColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.45)
+        ? const Color(0xFF86EFAC).withValues(alpha: 0.35)
         : AppColors.white.withValues(alpha: 0.1);
     final bgColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.12)
-        : AppColors.white.withValues(alpha: 0.1);
+        ? const Color(0x1A22C55E)
+        : AppColors.white.withValues(alpha: 0.04);
 
     return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(8.r),
+      color: Colors.transparent,
       child: InkWell(
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(8.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 32.w,
-          height: 32.w,
+          width: _kHeaderIconBox,
+          height: _kHeaderIconBox,
           decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: borderColor),
           ),
-          child: Icon(icon, color: iconColor, size: 16.sp),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: _kHeaderIconSize),
         ),
       ),
     );

@@ -20,14 +20,27 @@ class StagePathTourOverlay extends StatefulWidget {
     required this.cardKeys,
     required this.scrollController,
     required this.onClose,
+    this.beamIntroOnly = false,
   });
 
+  /// Plays the intro beam animation only (e.g. during the general platform tour).
+  const StagePathTourOverlay.beamIntro({
+    super.key,
+    required this.data,
+    required this.nodeKeys,
+    required this.cardKeys,
+    required this.scrollController,
+  })  : content = null,
+        onClose = null,
+        beamIntroOnly = true;
+
   final StagePathPageData data;
-  final StagePathTourContent content;
+  final StagePathTourContent? content;
   final List<GlobalKey> nodeKeys;
   final List<GlobalKey> cardKeys;
   final ScrollController scrollController;
-  final VoidCallback onClose;
+  final VoidCallback? onClose;
+  final bool beamIntroOnly;
 
   @override
   State<StagePathTourOverlay> createState() => _StagePathTourOverlayState();
@@ -41,6 +54,7 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
   int _stepIndex = 0;
   Offset? _beamPosition;
   Rect? _targetRect;
+  bool _beamIsExclusive = false;
 
   late final int _currentIndex;
   late final int _nextIndex;
@@ -57,10 +71,27 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
       (item) => item.state == StagePathTierState.next,
     );
     _lastIndex = widget.data.items.length - 1;
-    _hasNextStep =
-        widget.content.nextRank != null && _nextIndex >= 0 && _nextIndex != _currentIndex;
+    _hasNextStep = !widget.beamIntroOnly &&
+        widget.content!.nextRank != null &&
+        _nextIndex >= 0 &&
+        _nextIndex != _currentIndex;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _beginTour());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.beamIntroOnly) {
+        _beginBeamIntro();
+      } else {
+        _beginTour();
+      }
+    });
+  }
+
+  Future<void> _beginBeamIntro() async {
+    await _scrollToBeginning();
+    if (!mounted) return;
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    if (!mounted) return;
+    final targetIndex = _currentIndex < 0 ? 0 : _currentIndex;
+    await _animateBeam(0, targetIndex);
   }
 
   Future<void> _beginTour() async {
@@ -134,13 +165,23 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 
     if (fromIndex == toIndex) {
       final end = _nodeCenter(toIndex);
-      if (mounted && end != null) setState(() => _beamPosition = end);
+      if (mounted && end != null) {
+        setState(() {
+          _beamPosition = end;
+          _beamIsExclusive = _tierIsExclusive(toIndex);
+        });
+      }
       return;
     }
 
     if (fromIndex > toIndex) {
       final end = _nodeCenter(toIndex);
-      if (mounted && end != null) setState(() => _beamPosition = end);
+      if (mounted && end != null) {
+        setState(() {
+          _beamPosition = end;
+          _beamIsExclusive = _tierIsExclusive(toIndex);
+        });
+      }
       return;
     }
 
@@ -166,7 +207,10 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 
     final startPos = _nodeCenter(fromIndex);
     if (startPos != null && mounted) {
-      setState(() => _beamPosition = startPos);
+      setState(() {
+        _beamPosition = startPos;
+        _beamIsExclusive = _tierIsExclusive(fromIndex);
+      });
     }
 
     void onTick() {
@@ -185,6 +229,9 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 
       setState(() {
         _beamPosition = Offset.lerp(start, end, localT);
+        _beamIsExclusive = localT >= 0.5
+            ? _tierIsExclusive(nodeTo)
+            : _tierIsExclusive(nodeFrom);
       });
 
       if (nodeTo > lastFollowIndex) {
@@ -200,8 +247,16 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 
     final finalPos = _nodeCenter(toIndex);
     if (mounted && finalPos != null) {
-      setState(() => _beamPosition = finalPos);
+      setState(() {
+        _beamPosition = finalPos;
+        _beamIsExclusive = _tierIsExclusive(toIndex);
+      });
     }
+  }
+
+  bool _tierIsExclusive(int index) {
+    if (index < 0 || index >= widget.data.items.length) return false;
+    return widget.data.items[index].isExclusive;
   }
 
   Future<void> _scrollToNode(int index) async {
@@ -223,6 +278,7 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
       _phase = phase;
       _stepIndex = phase == _StagePathTourPhase.currentRank ? 0 : 1;
       _beamPosition = _nodeCenter(index);
+      _beamIsExclusive = _tierIsExclusive(index);
     });
 
     await _scrollToNode(index);
@@ -248,7 +304,7 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 
     await _animateBeam(start, _lastIndex);
     if (!mounted) return;
-    widget.onClose();
+    widget.onClose?.call();
   }
 
   void _handlePrevious() {
@@ -262,16 +318,18 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
   int get _stepCount => _hasNextStep ? 2 : 1;
 
   ClientsTourStepContent get _stepContent {
-    if (_phase == _StagePathTourPhase.nextRank && widget.content.nextRank != null) {
-      return widget.content.nextRank!;
+    if (_phase == _StagePathTourPhase.nextRank &&
+        widget.content!.nextRank != null) {
+      return widget.content!.nextRank!;
     }
-    return widget.content.currentRank;
+    return widget.content!.currentRank;
   }
 
   @override
   Widget build(BuildContext context) {
-    final showCard = _phase == _StagePathTourPhase.currentRank ||
-        _phase == _StagePathTourPhase.nextRank;
+    final showCard = !widget.beamIntroOnly &&
+        (_phase == _StagePathTourPhase.currentRank ||
+            _phase == _StagePathTourPhase.nextRank);
 
     return Positioned.fill(
       child: Material(
@@ -289,7 +347,7 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
               Positioned(
                 left: _beamPosition!.dx - 14,
                 top: _beamPosition!.dy - 14,
-                child: const _BeamGlow(),
+                child: _BeamGlow(isExclusive: _beamIsExclusive),
               ),
             if (showCard && _targetRect != null)
               _StagePathTourCard(
@@ -301,7 +359,7 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
                 onNext: _handleNext,
                 onPrevious:
                     _phase == _StagePathTourPhase.nextRank ? _handlePrevious : null,
-                onSkip: widget.onClose,
+                onSkip: widget.onClose!,
               ),
           ],
         ),
@@ -311,33 +369,54 @@ class _StagePathTourOverlayState extends State<StagePathTourOverlay>
 }
 
 class _BeamGlow extends StatelessWidget {
-  const _BeamGlow();
+  const _BeamGlow({required this.isExclusive});
+
+  final bool isExclusive;
+
+  static const _regularBlue = Color(0xFF38BDF8);
+  static const _regularCore = Color(0xFFB8EEFF);
 
   @override
   Widget build(BuildContext context) {
+    final coreColor = isExclusive ? const Color(0xFFFFF3B0) : _regularCore;
+    final midColor = isExclusive
+        ? AppColors.gold.withValues(alpha: 0.95)
+        : _regularBlue.withValues(alpha: 0.95);
+    final outerColor = isExclusive
+        ? AppColors.gold.withValues(alpha: 0.35)
+        : _regularBlue.withValues(alpha: 0.35);
+    final glowStrong = isExclusive
+        ? AppColors.gold.withValues(alpha: 0.85)
+        : _regularBlue.withValues(alpha: 0.85);
+    final glowSoft = isExclusive
+        ? AppColors.gold.withValues(alpha: 0.45)
+        : _regularBlue.withValues(alpha: 0.45);
+
     return IgnorePointer(
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
         width: 28,
         height: 28,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
             colors: [
-              const Color(0xFFFFF3B0),
-              AppColors.gold.withValues(alpha: 0.95),
-              AppColors.gold.withValues(alpha: 0.35),
+              coreColor,
+              midColor,
+              outerColor,
               Colors.transparent,
             ],
             stops: const [0.1, 0.35, 0.65, 1],
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.gold.withValues(alpha: 0.85),
+              color: glowStrong,
               blurRadius: 18,
               spreadRadius: 3,
             ),
             BoxShadow(
-              color: AppColors.gold.withValues(alpha: 0.45),
+              color: glowSoft,
               blurRadius: 32,
               spreadRadius: 8,
             ),
@@ -464,9 +543,9 @@ class _StagePathTourCard extends StatelessWidget {
             Row(
               children: [
                 _TourButton(
-                  label: isLast ? AppStrings.finish : AppStrings.next,
-                  filled: true,
-                  onTap: onNext,
+                  label: AppStrings.previous,
+                  filled: false,
+                  onTap: onPrevious,
                 ),
                 SizedBox(width: 16.w),
                 TextButton(
@@ -500,9 +579,9 @@ class _StagePathTourCard extends StatelessWidget {
                 ),
                 SizedBox(width: 12.w),
                 _TourButton(
-                  label: AppStrings.previous,
-                  filled: false,
-                  onTap: onPrevious,
+                  label: isLast ? AppStrings.finish : AppStrings.next,
+                  filled: true,
+                  onTap: onNext,
                 ),
               ],
             ),

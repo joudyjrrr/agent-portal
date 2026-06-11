@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import '../session/session_guard.dart';
 import '../storage/token_storage.dart';
 import 'api_logger.dart';
 
@@ -51,9 +52,17 @@ abstract final class ApiClient {
     };
 
     if (auth) {
+      if (!await TokenStorage.hasValidToken()) {
+        await SessionGuard.handleUnauthorized();
+        throw const SessionExpiredException();
+      }
+
       final token = await TokenStorage.getToken();
       if (token != null) {
         headers['Authorization'] = 'Bearer $token';
+      } else {
+        await SessionGuard.handleUnauthorized();
+        throw const SessionExpiredException();
       }
     }
 
@@ -89,6 +98,11 @@ abstract final class ApiClient {
         duration: DateTime.now().difference(startedAt),
       );
 
+      if (auth && _isUnauthorized(response)) {
+        await SessionGuard.handleUnauthorized();
+        throw const SessionExpiredException();
+      }
+
       return response;
     } catch (error) {
       ApiLogger.error(
@@ -99,5 +113,24 @@ abstract final class ApiClient {
       );
       rethrow;
     }
+  }
+
+  static bool _isUnauthorized(http.Response response) {
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      return true;
+    }
+
+    try {
+      final body = jsonDecode(response.body);
+      if (body is Map<String, dynamic>) {
+        final message = (body['message'] as String? ?? '').toLowerCase();
+        if (message.contains('unauthenticated') ||
+            message.contains('unauthorized')) {
+          return true;
+        }
+      }
+    } catch (_) {}
+
+    return false;
   }
 }

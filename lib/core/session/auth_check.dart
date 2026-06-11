@@ -5,6 +5,8 @@ class AuthCheck {
     required this.agentName,
     required this.accountNumber,
     required this.tour,
+    required this.hasSubIb,
+    required this.canGivePromoBonus,
   });
 
   final int agentRankId;
@@ -14,6 +16,12 @@ class AuthCheck {
 
   /// When `false`, the general tour invite should be shown.
   final bool tour;
+  final int hasSubIb;
+  final int canGivePromoBonus;
+
+  bool get showSubAgents => hasSubIb == 1;
+  bool get showPromotionalBonus => canGivePromoBonus == 1;
+  bool get showTasksOffers => agentRankId != 1;
 
   factory AuthCheck.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic>
@@ -26,6 +34,8 @@ class AuthCheck {
       agentName: data['agent_name'] as String? ?? '',
       accountNumber: _parseInt(data['account_number'] ?? data['agency_number']),
       tour: _parseBool(data['tour']),
+      hasSubIb: _parseInt(data['has_sub_ib']),
+      canGivePromoBonus: _parseInt(data['can_give_promo_bonus']),
     );
   }
 

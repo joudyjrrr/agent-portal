@@ -7,38 +7,16 @@ import '../../../core/theme/app_colors.dart';
 import '../data/publishing_submissions_repository.dart';
 import '../models/publishing_platform.dart';
 import '../models/publishing_task.dart';
-
-const Color _dialogBg = Color(0xFF0B1220);
-const Color _fieldBg = Color(0xFF121A2B);
-const Color _headerBg = Color(0xFF101827);
-const Color _mutedText = Color(0x8CFFFFFF);
+import 'publishing_dialog_transition.dart';
+import 'tasks_offers_dialog_shell.dart';
 
 Future<bool?> showPublishingSubmitDialog(
   BuildContext context, {
   required PublishingTask task,
 }) {
-  return showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
-    transitionDuration: const Duration(milliseconds: 280),
-    pageBuilder: (context, animation, secondaryAnimation) {
-      return PublishingSubmitDialog(task: task);
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final slide = Tween<Offset>(
-        begin: const Offset(1, 0),
-        end: Offset.zero,
-      ).animate(
-        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-      );
-
-      return SlideTransition(
-        position: slide,
-        child: FadeTransition(opacity: animation, child: child),
-      );
-    },
+  return showPublishingSlideDialog<bool>(
+    context,
+    child: PublishingSubmitDialog(task: task),
   );
 }
 
@@ -153,283 +131,233 @@ class _PublishingSubmitDialogState extends State<PublishingSubmitDialog> {
         final arabic = LocaleController.instance.isArabic;
         final platforms = _platforms;
 
-        return Directionality(
-          textDirection: LocaleController.instance.textDirection,
-          child: Dialog(
-            backgroundColor: _dialogBg,
-            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-            alignment: AlignmentDirectional.center,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
-              side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 420.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: EdgeInsetsDirectional.fromSTEB(14.w, 8.h, 8.w, 12.h),
-                    decoration: BoxDecoration(
-                      color: _headerBg,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.white.withValues(alpha: 0.08),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${AppStrings.submitPostTitle} • ${widget.task.name}',
-                            textAlign: TextAlign.start,
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _submitting
-                              ? null
-                              : () => Navigator.pop(context),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            color: AppColors.white.withValues(alpha: 0.7),
-                            size: 20.sp,
-                          ),
-                        ),
-                      ],
-                    ),
+        return TasksOffersDialogShell(
+          title:
+              '${AppStrings.submitPostTitle} • ${AppStrings.publishingTaskName(widget.task.name)}',
+          closeEnabled: !_submitting,
+          body: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 14.w, 10.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.selectPlatform,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    color: AppColors.white.withValues(alpha: 0.82),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
                   ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 14.w, 10.h),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            AppStrings.selectPlatform,
-                            textAlign: TextAlign.start,
-                            style: TextStyle(
-                              color: AppColors.white.withValues(alpha: 0.82),
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Wrap(
-                            spacing: 8.w,
-                            runSpacing: 8.h,
-                            alignment: WrapAlignment.start,
-                            textDirection: LocaleController.instance.textDirection,
-                            children: platforms.map((platform) {
-                              final selected = _selectedPlatform == platform.id;
-                              return _PlatformChip(
-                                platform: platform,
-                                selected: selected,
-                                arabic: arabic,
-                                onTap: _submitting
-                                    ? null
-                                    : () => setState(() {
-                                          _selectedPlatform = platform.id;
-                                          _platformError = null;
-                                        }),
-                              );
-                            }).toList(),
-                          ),
-                          if (_platformError != null) ...[
-                            SizedBox(height: 6.h),
-                            Text(
-                              _platformError!,
-                              textAlign: TextAlign.start,
-                              style: TextStyle(
-                                color: AppColors.accentRed,
-                                fontSize: 11.sp,
-                              ),
-                            ),
-                          ],
-                          SizedBox(height: 16.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppStrings.postLinkLabel,
-                                style: TextStyle(
-                                  color: AppColors.white.withValues(alpha: 0.82),
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(width: 6.w),
-                              Icon(
-                                Icons.link_rounded,
-                                color: _mutedText,
-                                size: 14.sp,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8.h),
-                          TextField(
-                            controller: _urlCtrl,
-                            enabled: !_submitting,
-                            keyboardType: TextInputType.url,
-                            textInputAction: TextInputAction.done,
-                            textAlign: TextAlign.start,
-                            textDirection: TextDirection.ltr,
-                            onSubmitted: (_) => _submit(),
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 13.sp,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: AppStrings.postLinkPlaceholder,
-                              hintStyle: TextStyle(
-                                color: AppColors.white.withValues(alpha: 0.35),
-                                fontSize: 12.sp,
-                              ),
-                              filled: true,
-                              fillColor: _fieldBg,
-                              contentPadding: EdgeInsetsDirectional.symmetric(
-                                horizontal: 14.w,
-                                vertical: 14.h,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.white.withValues(alpha: 0.10),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.white.withValues(alpha: 0.10),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                                borderSide: BorderSide(
-                                  color: AppColors.teal.withValues(alpha: 0.65),
-                                ),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                                borderSide: const BorderSide(
-                                  color: AppColors.accentRed,
-                                ),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                                borderSide: const BorderSide(
-                                  color: AppColors.accentRed,
-                                ),
-                              ),
-                              errorText: _urlError,
-                              errorStyle: TextStyle(fontSize: 11.sp),
-                            ),
-                            onChanged: (_) {
-                              if (_urlError != null) {
-                                setState(() => _urlError = null);
-                              }
-                            },
-                          ),
-                          if (_submitError != null) ...[
-                            SizedBox(height: 10.h),
-                            Text(
-                              _submitError!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: AppColors.accentRed,
-                                fontSize: 12.sp,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 14.h),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _submitting ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.teal,
-                              disabledBackgroundColor:
-                                  AppColors.teal.withValues(alpha: 0.45),
-                              padding: EdgeInsets.symmetric(vertical: 12.h),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                            ),
-                            child: _submitting
-                                ? SizedBox(
-                                    width: 18.w,
-                                    height: 18.w,
-                                    child: const CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.white,
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Transform.rotate(
-                                        angle: -0.785398,
-                                        child: Icon(
-                                          Icons.send_rounded,
-                                          size: 15.sp,
-                                        ),
-                                      ),
-                                      SizedBox(width: 6.w),
-                                      Text(
-                                        AppStrings.sendSubmission,
-                                        style: TextStyle(
-                                          fontSize: 13.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _submitting
-                                ? null
-                                : () => Navigator.pop(context),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.white,
-                              side: BorderSide(
-                                color: AppColors.white.withValues(alpha: 0.18),
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 12.h),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                            ),
-                            child: Text(
-                              AppStrings.cancel,
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                ),
+                SizedBox(height: 10.h),
+                Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  alignment: WrapAlignment.start,
+                  textDirection: LocaleController.instance.textDirection,
+                  children: platforms.map((platform) {
+                    final selected = _selectedPlatform == platform.id;
+                    return _PlatformChip(
+                      platform: platform,
+                      selected: selected,
+                      arabic: arabic,
+                      onTap: _submitting
+                          ? null
+                          : () => setState(() {
+                                _selectedPlatform = platform.id;
+                                _platformError = null;
+                              }),
+                    );
+                  }).toList(),
+                ),
+                if (_platformError != null) ...[
+                  SizedBox(height: 6.h),
+                  Text(
+                    _platformError!,
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      color: AppColors.accentRed,
+                      fontSize: 11.sp,
                     ),
                   ),
                 ],
-              ),
+                SizedBox(height: 16.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.postLinkLabel,
+                      style: TextStyle(
+                        color: AppColors.white.withValues(alpha: 0.82),
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    Icon(
+                      Icons.link_rounded,
+                      color: tasksOffersMutedText,
+                      size: 14.sp,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: _urlCtrl,
+                  enabled: !_submitting,
+                  keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.done,
+                  textAlign: TextAlign.start,
+                  textDirection: TextDirection.ltr,
+                  onSubmitted: (_) => _submit(),
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 13.sp,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: AppStrings.postLinkPlaceholder,
+                    hintStyle: TextStyle(
+                      color: AppColors.white.withValues(alpha: 0.35),
+                      fontSize: 12.sp,
+                    ),
+                    filled: true,
+                    fillColor: tasksOffersFieldBg,
+                    contentPadding: EdgeInsetsDirectional.symmetric(
+                      horizontal: 14.w,
+                      vertical: 14.h,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: AppColors.white.withValues(alpha: 0.10),
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: AppColors.white.withValues(alpha: 0.10),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: AppColors.teal.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(
+                        color: AppColors.accentRed,
+                      ),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(
+                        color: AppColors.accentRed,
+                      ),
+                    ),
+                    errorText: _urlError,
+                    errorStyle: TextStyle(fontSize: 11.sp),
+                  ),
+                  onChanged: (_) {
+                    if (_urlError != null) {
+                      setState(() => _urlError = null);
+                    }
+                  },
+                ),
+                if (_submitError != null) ...[
+                  SizedBox(height: 10.h),
+                  Text(
+                    _submitError!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.accentRed,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          footer: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 14.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _submitting ? null : _submit,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.teal,
+                      disabledBackgroundColor:
+                          AppColors.teal.withValues(alpha: 0.45),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: _submitting
+                        ? SizedBox(
+                            width: 18.w,
+                            height: 18.w,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.white,
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Builder(
+                                builder: (context) {
+                                  final isRtl = Directionality.of(context) ==
+                                      TextDirection.rtl;
+                                  return Transform.rotate(
+                                    angle: isRtl ? -0.785398 : 0.785398,
+                                    child: Icon(
+                                      Icons.send_rounded,
+                                      size: 15.sp,
+                                    ),
+                                  );
+                                },
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                AppStrings.sendSubmission,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        _submitting ? null : () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.white,
+                      side: BorderSide(
+                        color: AppColors.white.withValues(alpha: 0.18),
+                      ),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: Text(
+                      AppStrings.cancel,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );

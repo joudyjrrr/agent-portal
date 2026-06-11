@@ -4,8 +4,13 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/tiers/agent_tier_service.dart';
 import '../models/stage_path_models.dart';
+import '../models/stage_path_rewards.dart';
+import 'stage_path_floating_rewards.dart';
 import 'stage_path_theme.dart';
 import 'stage_path_tier_detail_dialog.dart';
+
+const Color _lockedSilver = Color(0xFF94A3B8);
+const Color _lockedSilverDark = Color(0xFF64748B);
 
 class StagePathExclusiveBanner extends StatelessWidget {
   const StagePathExclusiveBanner({super.key});
@@ -152,11 +157,23 @@ class _TimelineNode extends StatelessWidget {
             ),
           ),
         ),
+      StagePathTierState.upcoming => _CircleNode(
+          borderColor: AppColors.gold,
+          child: Text(
+            '${item.tierRankId}',
+            style: const TextStyle(
+              color: AppColors.gold,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+        ),
       StagePathTierState.locked => _CircleNode(
-          borderColor: AppColors.white.withValues(alpha: 0.25),
+          borderColor: _lockedSilver.withValues(alpha: 0.45),
+          fill: _lockedSilver.withValues(alpha: 0.1),
           child: Icon(
             Icons.lock_outline_rounded,
-            color: AppColors.white.withValues(alpha: 0.45),
+            color: _lockedSilver.withValues(alpha: 0.85),
             size: 16,
           ),
         ),
@@ -210,17 +227,25 @@ class StagePathTierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLocked = item.state == StagePathTierState.locked;
+    final rewards = StagePathRewardsCatalog.forTierId(item.tierId);
     final titleColor = isLocked
-        ? AppColors.white.withValues(alpha: 0.55)
+        ? _lockedSilver
         : (item.isExclusive ? AppColors.gold : const Color(0xFF38BDF8));
+    final mutedTextColor = isLocked
+        ? _lockedSilverDark
+        : AppColors.white.withValues(alpha: 0.5);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: stagePathCardDecoration(
         border: Border.all(
-          color: item.state == StagePathTierState.current
-              ? AppColors.gold.withValues(alpha: 0.45)
-              : AppColors.white.withValues(alpha: 0.08),
+          color: switch (item.state) {
+            StagePathTierState.current =>
+              AppColors.gold.withValues(alpha: 0.45),
+            StagePathTierState.locked =>
+              _lockedSilver.withValues(alpha: 0.22),
+            _ => AppColors.white.withValues(alpha: 0.08),
+          },
         ),
       ),
       child: Directionality(
@@ -238,7 +263,7 @@ class StagePathTierCard extends StatelessWidget {
                       Text(
                         item.programLabel,
                         style: TextStyle(
-                          color: AppColors.white.withValues(alpha: 0.5),
+                          color: mutedTextColor,
                           fontSize: 11,
                         ),
                       ),
@@ -250,15 +275,56 @@ class StagePathTierCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+                      if (isLocked) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 12,
+                              color: _lockedSilverDark,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              AppStrings.stageLockedBadge,
+                              style: TextStyle(
+                                color: _lockedSilverDark,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                if (item.arrivalGiftAmount != null) ...[
-                  _GiftBadge(amount: item.arrivalGiftAmount!),
+                if (rewards.hasRewards) ...[
+                  Flexible(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: rewards.headerSlotWidth,
+                        ),
+                        child: ClipRect(
+                          child: StagePathFloatingRewards(
+                            rewards: rewards,
+                            locked: isLocked,
+                            isExclusive: item.isExclusive,
+                            headerSlot: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                 ],
                 _InfoButton(
-                  onTap: () => showStagePathTierDetailDialog(context, item),
+                  onTap: isLocked
+                      ? null
+                      : () => showStagePathTierDetailDialog(context, item),
                 ),
               ],
             ),
@@ -268,7 +334,9 @@ class StagePathTierCard extends StatelessWidget {
                 item.requirementsPreview!,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  color: AppColors.white.withValues(alpha: 0.65),
+                  color: isLocked
+                      ? _lockedSilver.withValues(alpha: 0.75)
+                      : AppColors.white.withValues(alpha: 0.65),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -289,12 +357,14 @@ class StagePathTierCard extends StatelessWidget {
 }
 
 class _InfoButton extends StatelessWidget {
-  const _InfoButton({required this.onTap});
+  const _InfoButton({this.onTap});
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -306,47 +376,20 @@ class _InfoButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.navyDark,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.white.withValues(alpha: 0.12)),
+            border: Border.all(
+              color: enabled
+                  ? AppColors.white.withValues(alpha: 0.12)
+                  : _lockedSilver.withValues(alpha: 0.18),
+            ),
           ),
           child: Icon(
             Icons.info_outline_rounded,
             size: 16,
-            color: AppColors.white.withValues(alpha: 0.7),
+            color: enabled
+                ? AppColors.white.withValues(alpha: 0.7)
+                : _lockedSilver.withValues(alpha: 0.35),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GiftBadge extends StatelessWidget {
-  const _GiftBadge({required this.amount});
-
-  final String amount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.navyDark,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.payments_outlined, color: AppColors.gold, size: 14),
-          const SizedBox(width: 4),
-          Text(
-            amount,
-            style: const TextStyle(
-              color: AppColors.gold,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ),
     );
   }

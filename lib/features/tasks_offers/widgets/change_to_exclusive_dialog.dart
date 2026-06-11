@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/session/app_session.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/agent_requests_repository.dart';
 import 'publishing_dialog_transition.dart';
 
 const Color _gold = Color(0xFFD4AF37);
-const Color _dialogBg = Color(0xFF0B1220);
 const Color _panelBg = Color(0xFF101827);
 
 Future<bool?> showChangeToExclusiveDialog(BuildContext context) {
@@ -82,14 +82,18 @@ class _ChangeToExclusiveDialogState extends State<ChangeToExclusiveDialog> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        final content = ConstrainedBox(
+        final content = Container(
           constraints: BoxConstraints(maxWidth: 420.w, maxHeight: 0.88.sh),
+          decoration: appProfileDialogDecoration(
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 0),
+                padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 8.w, 0),
                 child: Row(
                   children: [
                     IconButton(
@@ -100,19 +104,24 @@ class _ChangeToExclusiveDialogState extends State<ChangeToExclusiveDialog> {
                         color: AppColors.white.withValues(alpha: 0.7),
                       ),
                     ),
-                    const Spacer(),
-                    Icon(Icons.workspace_premium_rounded,
-                        color: _gold, size: 22.sp),
-                    SizedBox(width: 6.w),
-                    Text(
-                      AppStrings.exclusiveAgencyTitle,
-                      style: TextStyle(
-                        color: _gold,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.workspace_premium_rounded,
+                              color: _gold, size: 22.sp),
+                          SizedBox(width: 6.w),
+                          Text(
+                            AppStrings.exclusiveAgencyTitle,
+                            style: TextStyle(
+                              color: _gold,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const Spacer(),
                     SizedBox(width: 48.w),
                   ],
                 ),
@@ -283,29 +292,13 @@ class _ChangeToExclusiveDialogState extends State<ChangeToExclusiveDialog> {
         return Directionality(
           textDirection: LocaleController.instance.textDirection,
           child: widget.embedded
-              ? Material(
-                  color: _dialogBg,
-                  borderRadius: BorderRadius.circular(20.r),
-                  clipBehavior: Clip.antiAlias,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: content,
-                  ),
-                )
+              ? content
               : Dialog(
-                  backgroundColor: _dialogBg,
-                  insetPadding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
-                    side: BorderSide(
-                      color: AppColors.white.withValues(alpha: 0.08),
-                    ),
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  insetPadding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 24.h,
                   ),
                   child: content,
                 ),

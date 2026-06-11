@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_labels.dart';
 
-const Color _dialogBg = Color(0xFF0B121E);
 const Color _cyan = Color(0xFF00AEEF);
+const Color _fieldFill = Color(0xFF12244A);
 
 Future<DateTimeRange?> showAppDateRangePicker(
   BuildContext context, {
@@ -94,48 +95,48 @@ class _DateRangePickerDialogState extends State<DateRangePickerDialog> {
           _displayedMonth.month,
         ).weekday;
 
-        return Dialog(
-          backgroundColor: _dialogBg,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close, color: AppColors.white),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_month_rounded,
-                          color: _cyan,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AppStrings.toDate,
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: DecoratedBox(
+                decoration: appProfileDialogDecoration(
+                  borderRadius: BorderRadius.circular(20),
                 ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_month_rounded,
+                            color: _cyan,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            AppStrings.toDate,
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(Icons.close, color: AppColors.white),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                        ],
+                      ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -308,6 +309,9 @@ class _DateRangePickerDialogState extends State<DateRangePickerDialog> {
               ],
             ),
           ),
+        ),
+      ),
+    ),
         );
       },
     );
@@ -336,9 +340,9 @@ class _DateField extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.inputFill,
+        decoration: appProfileTileDecoration(
           borderRadius: BorderRadius.circular(12),
+        ).copyWith(
           border: Border.all(
             color: active ? _cyan : AppColors.white.withValues(alpha: 0.1),
             width: active ? 1.5 : 1,
@@ -391,7 +395,7 @@ class _YearChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<int>(
       initialValue: year,
-      color: _dialogBg,
+      color: AppColors.navyDark,
       onSelected: onChanged,
       itemBuilder: (context) {
         final currentYear = DateTime.now().year;
@@ -409,7 +413,7 @@ class _YearChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.inputFill,
+          color: _fieldFill,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
         ),

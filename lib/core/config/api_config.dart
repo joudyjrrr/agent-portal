@@ -16,6 +16,8 @@ abstract final class ApiConfig {
   static const String myTimelinePath = '/trading-account/my-timeline';
   static const String getClientsPath = '/trading-account/get-clients';
   static const String getSubIbsPath = '/trading-account/get-sub-ibs';
+  static String showAccountPath(int clientId) =>
+      '/trading-account/show-account/$clientId';
   static const String mt5CommissionsPath = '/mt5-commissions';
   static const String myClientsStatsPath = '/ib-statistics/my-clients-stats';
   static const String myCommissionsStatsPath =
@@ -35,11 +37,15 @@ abstract final class ApiConfig {
       '/agent-publishing/submissions/add';
   static String publishingTaskMyHistoryPath(int taskId) =>
       '/agent-publishing/tasks/$taskId/my-history';
+  static String publishingSubmitCompanyRequestPath(int submissionId) =>
+      '/agent-publishing/submissions/$submissionId/submit-company-request';
   static const String dailyPostRequestPath = '/agent-daily-posts/request-post';
   static const String dailyPostActiveSharesPath =
       '/agent-daily-posts/shares/active-shares';
-  static const String dailyPostConfirmSharePath =
-      '/agent-daily-posts/shares/confirm-participation';
+  static const String dailyPostMyHistoryPath =
+      '/agent-daily-posts/shares/my-history';
+  static String dailyPostSubmitSharePath(int shareId) =>
+      '/agent-daily-posts/shares/$shareId/submit';
   static const String promoBonusMyCyclesPath =
       '/ib-promo-bonus/cycles/my-cycles';
   static String promoBonusEditCyclePath(int cycleId) =>

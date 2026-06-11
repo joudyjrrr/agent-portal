@@ -4,14 +4,13 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/session/app_session.dart';
+import '../../../core/session/session_guard.dart';
 import '../../../core/storage/token_storage.dart';
 import '../models/auth_session.dart';
 
 class AuthRepository {
   Future<void> logout() async {
-    AppSession.instance.clear();
-    await TokenStorage.clear();
+    await SessionGuard.signOut();
   }
 
   Future<AuthSession> login({

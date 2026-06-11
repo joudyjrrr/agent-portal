@@ -13,6 +13,7 @@ import '../promotional_bonus/widgets/promo_bonus_body.dart';
 import '../stages_path/widgets/stages_path_body.dart';
 import '../tasks_offers/widgets/tasks_offers_body.dart';
 import 'data/general_tour_controller.dart';
+import 'models/home_drawer_nav.dart';
 import 'widgets/app_drawer.dart';
 import 'widgets/dashboard_body.dart';
 import 'widgets/general_tour_overlay.dart';
@@ -34,8 +35,20 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    AppSession.instance.ensureAuthCheck();
+    _loadAuthCheck();
     _generalTourController.addListener(_onGeneralTourChanged);
+  }
+
+  Future<void> _loadAuthCheck() async {
+    try {
+      final auth = await AppSession.instance.ensureAuthCheck();
+      if (!mounted) return;
+      setState(() {
+        if (!HomeDrawerNav.isPageVisible(_selectedIndex, auth)) {
+          _selectedIndex = HomePageIndex.dashboard;
+        }
+      });
+    } catch (_) {}
   }
 
   @override
@@ -130,6 +143,7 @@ class _HomePageState extends State<HomePage> {
         return Scaffold(
           backgroundColor: AppColors.navyDark,
           drawer: AppDrawer(
+            key: ValueKey(LocaleController.instance.locale.languageCode),
             selectedIndex: _selectedIndex,
             dashboardItemKey: _dashboardDrawerKey,
             onItemSelected: (index) {

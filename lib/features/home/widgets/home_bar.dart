@@ -6,6 +6,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/session/app_session.dart';
 import '../../../core/storage/onboarding_storage.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/general_tour_anchors.dart';
 import '../data/general_tour_controller.dart';
@@ -16,6 +17,12 @@ import '../models/general_invite_content.dart';
 import 'general_invite_popover.dart';
 import 'notifications_dropdown.dart';
 import 'profile_dropdown.dart';
+
+const double _kBarHeight = 52;
+const double _kBarTopGap = 6;
+const double _kBarIconBoxSize = 30;
+const double _kBarIconSize = 15;
+const double _kBarRadius = 16;
 
 class HomeBar extends StatefulWidget {
   const HomeBar({
@@ -32,8 +39,6 @@ class HomeBar extends StatefulWidget {
 }
 
 class _HomeBarState extends State<HomeBar> with SingleTickerProviderStateMixin {
-  static const double _height = 72;
-  static const double _topGap = 12;
 
   final _profileKey = GlobalKey();
   final _bellKey = GlobalKey();
@@ -287,68 +292,107 @@ class _HomeBarState extends State<HomeBar> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      minimum: const EdgeInsets.only(top: _topGap, left: 16, right: 16),
+      minimum: const EdgeInsets.only(top: _kBarTopGap, left: 16, right: 16),
       child: Container(
-        height: _height,
-        margin: const EdgeInsetsDirectional.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: AppColors.navy,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.white.withValues(alpha: 0.08),
-          ),
-        ),
-        child: Row(
-          children: [
-            _BarIconButton(
-              icon: Icons.menu_rounded,
-              onTap: widget.onMenuTap,
+        height: _kBarHeight,
+        margin: const EdgeInsetsDirectional.only(bottom: 6),
+        decoration: appCardDecoration(
+          borderRadius: BorderRadius.circular(_kBarRadius),
+        ).copyWith(
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+              blurRadius: 18,
+              offset: const Offset(0, 2),
             ),
-            const SizedBox(width: 8),
-            if (widget.title == null)
-            Image.asset(
-              AppAssets.inzoLogo,
-                height: 24,
-              fit: BoxFit.contain,
-              )
-            else
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    widget.title!,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.32),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(_kBarRadius),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: _kBarHeight * 0.55,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.white.withValues(alpha: 0.06),
+                        AppColors.white.withValues(alpha: 0.01),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
                 ),
               ),
-            if (widget.title == null) const Spacer(),
-            _HelpIconButton(
-              key: GeneralTourAnchors.headerHelp,
-              highlight: _highlightHelp,
-              ringController: _helpRingController,
-              onTap: _onHelpTap,
-            ),
-            const SizedBox(width: 2),
-            _NotificationBellButton(
-              key: _bellKey,
-              count: _unreadNotifications,
-              onTap: _toggleNotificationsMenu,
-            ),
-            const SizedBox(width: 2),
-            _BarIconButton(
-              key: _profileKey,
-              icon: Icons.person_outline_rounded,
-              showStatus: true,
-              onTap: _toggleProfileMenu,
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    _BarIconButton(
+                      icon: Icons.menu_rounded,
+                      onTap: widget.onMenuTap,
+                    ),
+                    const SizedBox(width: 8),
+                    if (widget.title == null)
+                      Image.asset(
+                        AppAssets.inzoLogo,
+                        height: 20,
+                        fit: BoxFit.contain,
+                      )
+                    else
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            widget.title!,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: AppColors.white.withValues(alpha: 0.95),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (widget.title == null) const Spacer(),
+                    _HelpIconButton(
+                      key: GeneralTourAnchors.headerHelp,
+                      highlight: _highlightHelp,
+                      ringController: _helpRingController,
+                      onTap: _onHelpTap,
+                    ),
+                    const SizedBox(width: 4),
+                    _NotificationBellButton(
+                      key: _bellKey,
+                      count: _unreadNotifications,
+                      onTap: _toggleNotificationsMenu,
+                    ),
+                    const SizedBox(width: 4),
+                    _BarIconButton(
+                      key: _profileKey,
+                      icon: Icons.person_outline_rounded,
+                      showStatus: true,
+                      onTap: _toggleProfileMenu,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -369,9 +413,11 @@ class _HelpIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const ringSize = 36.0;
+
     return SizedBox(
-      width: 44,
-      height: 44,
+      width: ringSize,
+      height: ringSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -380,7 +426,7 @@ class _HelpIconButton extends StatelessWidget {
               animation: ringController,
               builder: (context, _) {
                 return CustomPaint(
-                  size: const Size(44, 44),
+                  size: const Size(ringSize, ringSize),
                   painter: _HelpShimmerRingPainter(
                     progress: ringController.value,
                   ),
@@ -405,7 +451,7 @@ class _HelpShimmerRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 4;
+    final radius = size.width / 2 - 3;
 
     canvas.drawCircle(
       center,
@@ -483,24 +529,31 @@ class _BarIconButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 36,
-          height: 36,
+          width: _kBarIconBoxSize,
+          height: _kBarIconBoxSize,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.white.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.white.withValues(alpha: 0.12),
+              color: AppColors.white.withValues(alpha: 0.1),
             ),
           ),
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(icon, color: AppColors.white, size: 18),
+              Icon(
+                icon,
+                color: AppColors.white.withValues(alpha: 0.92),
+                size: _kBarIconSize,
+              ),
               if (showStatus)
                 const PositionedDirectional(
-                  top: 6,
-                  start: 6,
+                  top: 5,
+                  start: 5,
                   child: _StatusDot(),
                 ),
             ],
@@ -525,42 +578,56 @@ class _NotificationBellButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgeText = count > 99 ? '99+' : count.toString();
 
-    return IconButton(
-      onPressed: onTap,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      icon: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Icon(
-            Icons.notifications_none_rounded,
-            color: AppColors.white,
-            size: 20,
-          ),
-          if (count > 0)
-            PositionedDirectional(
-              top: -4,
-              end: -6,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.accentRed,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  badgeText,
-                  style: const TextStyle(
-                    color: AppColors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
+        child: SizedBox(
+          width: _kBarIconBoxSize,
+          height: _kBarIconBoxSize,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.notifications_none_rounded,
+                color: AppColors.white.withValues(alpha: 0.92),
+                size: _kBarIconSize + 1,
+              ),
+              if (count > 0)
+                PositionedDirectional(
+                  top: 2,
+                  end: 2,
+                  child: Container(
+                    constraints:
+                        const BoxConstraints(minWidth: 14, minHeight: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentRed,
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: const Color(0xFF0A0F24),
+                        width: 1.2,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      badgeText,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -572,11 +639,15 @@ class _StatusDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 7,
-      height: 7,
-      decoration: const BoxDecoration(
+      width: 5,
+      height: 5,
+      decoration: BoxDecoration(
         color: AppColors.accentGreen,
         shape: BoxShape.circle,
+        border: Border.all(
+          color: const Color(0xFF0A0F24),
+          width: 1,
+        ),
       ),
     );
   }

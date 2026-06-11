@@ -4,9 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/session/session_guard.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../auth/data/auth_repository.dart';
-import '../../auth/login_page.dart';
 import '../data/agent_repository.dart';
 import '../models/agent_profile.dart';
 
@@ -41,7 +40,6 @@ class ProfileDropdown extends StatefulWidget {
 class _ProfileDropdownState extends State<ProfileDropdown>
     with SingleTickerProviderStateMixin {
   final _agentRepository = AgentRepository();
-  final _authRepository = AuthRepository();
   late final AnimationController _animController;
   late final Animation<double> _fadeAnim;
   late final Animation<double> _scaleAnim;
@@ -99,12 +97,7 @@ class _ProfileDropdownState extends State<ProfileDropdown>
 
   Future<void> _logout() async {
     widget.onClose();
-    await _authRepository.logout();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-      (_) => false,
-    );
+    await SessionGuard.signOut(redirect: true);
   }
 
   void _copyReferral(String url) {

@@ -13,17 +13,31 @@ const Color _commissionAccent = Color(0xFF22C55E);
 const Color _commissionValue = Color(0xFF4ADE80);
 const Color _transferAccent = Color(0xFF38BDF8);
 const Color _labelColor = Color(0xFFB0B8C8);
-const Color _statusGreen = Color(0xFF15803D);
-const Color _statusGreenBg = Color(0xFF0D2618);
+const Color _verifiedColor = Color(0xFF86EFAC);
+const Color _verifiedBg = Color(0x1A22C55E);
+const Color _unverifiedColor = Color(0xFFFCA5A5);
+const Color _unverifiedBg = Color(0x1AEF4444);
+const Color _statusGreen = Color(0xFF86EFAC);
+const Color _statusGreenBg = Color(0x1A22C55E);
 
 class ClientCard extends StatelessWidget {
-  const ClientCard({super.key, required this.client});
+  const ClientCard({
+    super.key,
+    required this.client,
+    this.onTap,
+  });
 
   final ClientItem client;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14.r),
+        child: Container(
       padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
         color: AppColors.navyDark,
@@ -41,11 +55,11 @@ class ClientCard extends StatelessWidget {
                     ? AppStrings.verifiedBadge
                     : AppStrings.unverifiedBadge,
                 color: client.isVerified
-                    ? _statusGreen
-                    : const Color(0xFFF472B6),
+                    ? _verifiedColor
+                    : _unverifiedColor,
                 background: client.isVerified
-                    ? _statusGreenBg
-                    : const Color(0xFF2A1218),
+                    ? _verifiedBg
+                    : _unverifiedBg,
               ),
               const Spacer(),
               _Badge(
@@ -65,7 +79,7 @@ class ClientCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.white,
-              fontSize: 14.sp,
+              fontSize: 12.sp,
               fontWeight: FontWeight.w700,
               height: 1.2,
             ),
@@ -84,7 +98,7 @@ class ClientCard extends StatelessWidget {
                 client.country,
                 style: TextStyle(
                   color: AppColors.white.withValues(alpha: 0.7),
-                  fontSize: 11.sp,
+                  fontSize: 10.sp,
                 ),
               ),
             ],
@@ -132,6 +146,8 @@ class ClientCard extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
 }
@@ -154,13 +170,13 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(7.r),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10.sp,
+          fontSize: 9.sp,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -255,18 +271,20 @@ class _MetricCell extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: _labelColor,
-                          fontSize: 8.sp,
-                          height: 1.05,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: _labelColor,
+                            fontSize: 9.sp,
+                            height: 1.05,
+                          ),
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 3.h),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
@@ -275,7 +293,7 @@ class _MetricCell extends StatelessWidget {
                           maxLines: 1,
                           style: TextStyle(
                             color: valueColor,
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             fontWeight: FontWeight.w700,
                             height: 1.1,
                           ),

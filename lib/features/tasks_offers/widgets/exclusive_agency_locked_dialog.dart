@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import 'change_to_exclusive_dialog.dart';
 import 'publishing_dialog_transition.dart';
 
@@ -31,14 +32,15 @@ class _ExclusiveAgencyLockedDialog extends StatelessWidget {
         return Directionality(
           textDirection: LocaleController.instance.textDirection,
           child: Dialog(
-            backgroundColor: const Color(0xFF0B1220),
+            backgroundColor: Colors.transparent,
+            elevation: 0,
             insetPadding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 24.h),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
-              side: BorderSide(color: _gold.withValues(alpha: 0.25)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
+            child: Container(
+              constraints: BoxConstraints(maxWidth: 360.w),
+              decoration: appProfileDialogDecoration(
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              padding: EdgeInsetsDirectional.fromSTEB(20.w, 24.h, 20.w, 20.h),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -73,7 +75,8 @@ class _ExclusiveAgencyLockedDialog extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: _gold.withValues(alpha: 0.55)),
+                          border:
+                              Border.all(color: _gold.withValues(alpha: 0.55)),
                           boxShadow: [
                             BoxShadow(
                               color: _gold.withValues(alpha: 0.15),

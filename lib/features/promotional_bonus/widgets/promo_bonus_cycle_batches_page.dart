@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../clients/models/clients_tour_content.dart';
 import '../../clients/widgets/clients_tour_overlay.dart';
@@ -14,6 +15,9 @@ import 'promo_bonus_batch_card.dart';
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
 const Color _addBatchBlue = Color(0xFF2563EB);
+
+const double _kHeaderRadius = 16;
+const double _kHeaderIconSize = 14;
 
 class PromoBonusCycleBatchesPage extends StatefulWidget {
   const PromoBonusCycleBatchesPage({
@@ -127,12 +131,13 @@ class _PromoBonusCycleBatchesPageState extends State<PromoBonusCycleBatchesPage>
               appBar: AppBar(
                 backgroundColor: AppColors.navyDark,
                 elevation: 0,
+                toolbarHeight: 48.h,
                 foregroundColor: AppColors.white,
                 title: Text(
                   widget.cycle.title,
                   style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -259,82 +264,124 @@ class _HeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Row(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
           children: [
-            Material(
-              color: _addBatchBlue,
-              borderRadius: BorderRadius.circular(8.r),
-              child: InkWell(
-                onTap: onAddBatch,
-                borderRadius: BorderRadius.circular(8.r),
-                child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                  child: Text(
-                    AppStrings.addPromoBonusBatch,
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
-            Material(
-              color: AppColors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(8.r),
-              child: InkWell(
-                onTap: loading ? null : onRefresh,
-                borderRadius: BorderRadius.circular(8.r),
-                child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-                  decoration: BoxDecoration(
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Row(
+                children: [
+                  Material(
+                    color: _addBatchBlue,
                     borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(
-                      color: AppColors.white.withValues(alpha: 0.12),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (loading)
-                        SizedBox(
-                          width: 14.w,
-                          height: 14.w,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
-                        )
-                      else
-                        Icon(
-                          Icons.refresh_rounded,
-                          color: AppColors.white.withValues(alpha: 0.85),
-                          size: 16.sp,
+                    child: InkWell(
+                      onTap: onAddBatch,
+                      borderRadius: BorderRadius.circular(8.r),
+                      splashColor: AppColors.white.withValues(alpha: 0.12),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 6.h,
                         ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        AppStrings.refreshLabel,
-                        style: TextStyle(
-                          color: AppColors.white.withValues(alpha: 0.85),
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w500,
+                        child: Text(
+                          AppStrings.addPromoBonusBatch,
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  SizedBox(width: 6.w),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: loading ? null : onRefresh,
+                      borderRadius: BorderRadius.circular(8.r),
+                      splashColor: AppColors.white.withValues(alpha: 0.06),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.04),
+                          borderRadius: BorderRadius.circular(8.r),
+                          border: Border.all(
+                            color: AppColors.white.withValues(alpha: 0.1),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (loading)
+                              SizedBox(
+                                width: 12.w,
+                                height: 12.w,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.white,
+                                ),
+                              )
+                            else
+                              Icon(
+                                Icons.refresh_rounded,
+                                color: AppColors.white.withValues(alpha: 0.92),
+                                size: _kHeaderIconSize,
+                              ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              AppStrings.refreshLabel,
+                              style: TextStyle(
+                                color: AppColors.white.withValues(alpha: 0.85),
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

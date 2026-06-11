@@ -3,6 +3,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/theme/app_colors.dart';
 
+const List<int> kDefaultPerPageOptions = [12, 24, 36, 48, 60];
+
+int resolvePaginationLastPage({
+  required int lastPage,
+  required int perPage,
+  int total = 0,
+}) {
+  if (lastPage > 0) return lastPage;
+  if (total <= 0) return 1;
+  final effectivePerPage = perPage <= 0 ? kDefaultPerPageOptions[1] : perPage;
+  return ((total - 1) ~/ effectivePerPage) + 1;
+}
+
 class AppPaginationBar extends StatelessWidget {
   const AppPaginationBar({
     super.key,
@@ -11,6 +24,8 @@ class AppPaginationBar extends StatelessWidget {
     required this.perPage,
     required this.onPrevious,
     required this.onNext,
+    this.perPageOptions = kDefaultPerPageOptions,
+    this.onPerPageChanged,
   });
 
   final int currentPage;
@@ -18,6 +33,8 @@ class AppPaginationBar extends StatelessWidget {
   final int perPage;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+  final List<int> perPageOptions;
+  final ValueChanged<int>? onPerPageChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -76,20 +93,71 @@ class AppPaginationBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Text(
-            '$perPage',
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
+          if (onPerPageChanged != null)
+            PopupMenuButton<int>(
+              tooltip: '',
+              initialValue: perPage,
+              color: AppColors.navyDark,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+                side: BorderSide(color: AppColors.white.withValues(alpha: 0.12)),
+              ),
+              onSelected: onPerPageChanged,
+              itemBuilder: (context) => perPageOptions
+                  .map(
+                    (option) => PopupMenuItem<int>(
+                      value: option,
+                      child: Text(
+                        '$option',
+                        style: TextStyle(
+                          color: option == perPage
+                              ? AppColors.teal
+                              : AppColors.white,
+                          fontSize: 12.sp,
+                          fontWeight: option == perPage
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$perPage',
+                    style: TextStyle(
+                      color: AppColors.white,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(width: 2.w),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: AppColors.white.withValues(alpha: 0.65),
+                    size: 18.sp,
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            Text(
+              '$perPage',
+              style: TextStyle(
+                color: AppColors.white,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          SizedBox(width: 6.w),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: AppColors.white.withValues(alpha: 0.65),
-            size: 18.sp,
-          ),
+            SizedBox(width: 6.w),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.white.withValues(alpha: 0.65),
+              size: 18.sp,
+            ),
+          ],
         ],
       ),
     );

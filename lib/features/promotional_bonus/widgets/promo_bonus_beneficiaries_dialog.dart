@@ -226,7 +226,7 @@ class _PromoBonusBeneficiariesDialogState
                                       style: TextStyle(
                                         color: PromoBonusUiStyles
                                             .addBeneficiaryBlue,
-                                        fontSize: 9.5.sp,
+                                        fontSize: 11.sp,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),

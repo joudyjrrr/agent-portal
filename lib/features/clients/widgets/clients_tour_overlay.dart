@@ -315,11 +315,9 @@ class _TourCard extends StatelessWidget {
             Row(
               children: [
                 _TourButton(
-                  label: continuesOnLastStep
-                      ? AppStrings.next
-                      : (isLast ? AppStrings.finish : AppStrings.next),
-                  filled: true,
-                  onTap: onNext,
+                  label: AppStrings.previous,
+                  filled: false,
+                  onTap: onPrevious,
                 ),
                 SizedBox(width: 16.w),
                 TextButton(
@@ -334,9 +332,11 @@ class _TourCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 _TourButton(
-                  label: AppStrings.previous,
-                  filled: false,
-                  onTap: onPrevious,
+                  label: continuesOnLastStep
+                      ? AppStrings.next
+                      : (isLast ? AppStrings.finish : AppStrings.next),
+                  filled: true,
+                  onTap: onNext,
                 ),
               ],
             ),

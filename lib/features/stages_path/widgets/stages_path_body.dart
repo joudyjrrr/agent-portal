@@ -6,6 +6,7 @@ import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../clients/models/clients_tour_content.dart';
+import '../../home/data/general_tour_controller.dart';
 import '../data/stage_path_service.dart';
 import '../data/stage_path_tour_repository.dart';
 import '../models/stage_path_models.dart';
@@ -30,13 +31,51 @@ class _StagesPathBodyState extends State<StagesPathBody> {
 
   OverlayEntry? _tourOverlay;
   bool _tourLoading = false;
+  bool _didInitialScroll = false;
   late Future<StagePathPageData> _future = _load();
 
   Future<StagePathPageData> _load() => _service.load();
 
   Future<void> _refresh() async {
-    setState(() => _future = _load());
+    setState(() {
+      _didInitialScroll = false;
+      _future = _load();
+    });
     await _future;
+  }
+
+  Future<void> _scrollToFocusRank(StagePathPageData data) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_scrollController.hasClients) return;
+
+      final focusIndex = data.items.indexWhere(
+        (item) =>
+            item.state == StagePathTierState.current ||
+            item.state == StagePathTierState.next,
+      );
+
+      if (focusIndex >= 0 && focusIndex < _cardKeys.length) {
+        final targetContext = _cardKeys[focusIndex].currentContext;
+        if (targetContext != null) {
+          await Scrollable.ensureVisible(
+            targetContext,
+            duration: Duration.zero,
+            alignment: 0.35,
+          );
+          return;
+        }
+      }
+
+      if (attempt < 2) {
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      }
+    }
+
+    if (!mounted || !_scrollController.hasClients) return;
+    if (_scrollController.position.maxScrollExtent > 0) {
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    }
   }
 
   void _ensureKeys(int count) {
@@ -147,38 +186,85 @@ class _StagesPathBodyState extends State<StagesPathBody> {
           final data = snapshot.data!;
           _ensureKeys(data.items.length);
 
-          return Stack(
-            children: [
-              RefreshIndicator(
-                color: AppColors.teal,
-                onRefresh: _refresh,
-                child: ListView(
-                  controller: _scrollController,
-                  reverse: true,
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 52, 16, 24),
+          if (!_didInitialScroll && data.items.isNotEmpty) {
+            _didInitialScroll = true;
+            _scrollToFocusRank(data);
+          }
+
+          if (data.items.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (var i = 0; i < data.items.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 14),
-                      if (data.items[i].showExclusiveBannerBefore)
-                        const StagePathExclusiveBanner(),
-                      StagePathTimelineItem(
-                        item: data.items[i],
-                        nodeKey: _nodeKeys[i],
-                        cardKey: _cardKeys[i],
-                      ),
-                    ],
+                    Text(
+                      AppStrings.loadStagePathError,
+                      style: TextStyle(color: _mutedText, fontSize: 14),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _refresh,
+                      child: Text(AppStrings.retry),
+                    ),
                   ],
                 ),
               ),
-              Positioned(
-                left: 16,
-                top: 8,
-                child: _StagePathTourButton(
-                  loading: _tourLoading,
-                  onTap: () => _startTour(data),
-                ),
-              ),
-            ],
+            );
+          }
+
+          return ListenableBuilder(
+            listenable: GeneralTourController.instance,
+            builder: (context, _) {
+              final generalTour = GeneralTourController.instance;
+              final showGeneralTourBeam = generalTour.active &&
+                  generalTour.currentPageIndex == 3 &&
+                  generalTour.currentStep?.stepId == 'agentRanksPageOverview';
+
+              return Stack(
+                children: [
+                  RefreshIndicator(
+                    color: AppColors.teal,
+                    onRefresh: _refresh,
+                    child: ListView(
+                      controller: _scrollController,
+                      reverse: true,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 52, 16, 24),
+                      children: [
+                        for (var i = 0; i < data.items.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 14),
+                          if (data.items[i].showExclusiveBannerBefore)
+                            const StagePathExclusiveBanner(),
+                          StagePathTimelineItem(
+                            item: data.items[i],
+                            nodeKey: _nodeKeys[i],
+                            cardKey: _cardKeys[i],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (showGeneralTourBeam)
+                    StagePathTourOverlay.beamIntro(
+                      data: data,
+                      nodeKeys: _nodeKeys,
+                      cardKeys: _cardKeys,
+                      scrollController: _scrollController,
+                    ),
+                  Positioned(
+                    left: 16,
+                    top: 8,
+                    child: _StagePathTourButton(
+                      loading: _tourLoading,
+                      onTap: () => _startTour(data),
+                    ),
+                  ),
+                ],
+              );
+            },
           );
         },
       ),

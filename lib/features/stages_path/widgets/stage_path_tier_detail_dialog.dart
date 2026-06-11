@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../models/stage_path_models.dart';
+import '../models/stage_path_rewards.dart';
+import 'stage_path_floating_rewards.dart';
 import 'stage_path_theme.dart';
 
 Future<void> showStagePathTierDetailDialog(
@@ -24,7 +26,9 @@ class StagePathTierDetailDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompleted = item.state == StagePathTierState.completed;
+    final isLocked = item.state == StagePathTierState.locked;
     final groupedSections = _groupSections(item.sections);
+    final rewards = StagePathRewardsCatalog.forTierId(item.tierId);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -107,6 +111,15 @@ class StagePathTierDetailDialog extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (rewards.hasRewards) ...[
+                  const SizedBox(height: 14),
+                  StagePathFloatingRewards(
+                    rewards: rewards,
+                    locked: isLocked,
+                    isExclusive: item.isExclusive,
+                    compact: true,
+                  ),
+                ],
                 const SizedBox(height: 14),
                 for (var i = 0; i < groupedSections.length; i++) ...[
                   if (i > 0) const SizedBox(height: 12),

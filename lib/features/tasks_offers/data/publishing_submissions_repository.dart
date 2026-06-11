@@ -42,6 +42,38 @@ class PublishingSubmissionsRepository {
     throw PublishingSubmissionException(message);
   }
 
+  Future<void> submitCompanyRequest({
+    required int requestId,
+    required String url,
+  }) async {
+    final response = await ApiClient.post(
+      ApiConfig.publishingSubmitCompanyRequestPath(requestId),
+      auth: true,
+      body: {'url': url.trim()},
+    );
+
+    final dynamic body;
+    try {
+      body = jsonDecode(response.body);
+    } catch (_) {
+      throw PublishingSubmissionException(
+        'استجابة غير صالحة من السيرفر (${response.statusCode})',
+      );
+    }
+
+    if (response.statusCode == 200 &&
+        body is Map<String, dynamic> &&
+        body['success'] == true) {
+      return;
+    }
+
+    final message = body is Map<String, dynamic>
+        ? body['message'] as String? ?? 'تعذر إرسال طلب الشركة'
+        : 'تعذر إرسال طلب الشركة';
+
+    throw PublishingSubmissionException(message);
+  }
+
   Future<List<PublishingSubmissionItem>> fetchMyHistory(int taskId) async {
     final response = await ApiClient.get(
       ApiConfig.publishingTaskMyHistoryPath(taskId),

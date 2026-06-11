@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/constants/app_assets.dart';
-import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/session/app_session.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
+import '../models/home_drawer_nav.dart';
+
+const double _kDrawerWidth = 248;
+const double _kDrawerRadius = 20;
+const double _kDrawerIconSize = 18;
+const double _kDrawerLogoHeight = 24;
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({
@@ -17,95 +25,129 @@ class AppDrawer extends StatelessWidget {
   final ValueChanged<int> onItemSelected;
   final GlobalKey? dashboardItemKey;
 
-  static const _icons = [
-    Icons.grid_view_rounded,
-    Icons.groups_rounded,
-    Icons.bar_chart_rounded,
-    Icons.account_circle_outlined,
-    Icons.hub_rounded,
-    Icons.schedule_rounded,
-    Icons.receipt_long_rounded,
-    Icons.assignment_rounded,
-    Icons.card_giftcard_rounded,
-  ];
-
-  List<String> get _titles => [
-        AppStrings.dashboard,
-        AppStrings.clients,
-        AppStrings.commissions,
-        AppStrings.stagesPath,
-        AppStrings.subAgents,
-        AppStrings.referralTransfer,
-        AppStrings.financialOperations,
-        AppStrings.tasksOffers,
-        AppStrings.promotionalBonus,
-      ];
+  static const _dashboardPageIndex = HomePageIndex.dashboard;
 
   @override
   Widget build(BuildContext context) {
+    final drawerRadius = BorderRadiusDirectional.only(
+      topEnd: Radius.circular(_kDrawerRadius.r),
+      bottomEnd: Radius.circular(_kDrawerRadius.r),
+    ).resolve(Directionality.of(context));
+
+    final auth = AppSession.instance.authCheck;
+    final navItems = HomeDrawerNav.visibleItems(auth);
+
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
         return Drawer(
-          backgroundColor: AppColors.navyDark,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadiusDirectional.only(
-              topEnd: Radius.circular(24),
-              bottomEnd: Radius.circular(24),
-            ),
+          width: _kDrawerWidth.w,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: drawerRadius,
           ),
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
-                  child: Row(
-                    children: [
-                      Image.asset(AppAssets.inzoLogo, height: 32),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.code_rounded,
-                          color: AppColors.white,
-                          size: 26,
+          child: ClipRRect(
+            borderRadius: drawerRadius,
+            child: DecoratedBox(
+              decoration: appCardDecoration(
+                borderRadius: drawerRadius,
+              ).copyWith(
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+                    blurRadius: 18,
+                    offset: const Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.32),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 72.h,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AppColors.white.withValues(alpha: 0.06),
+                            AppColors.white.withValues(alpha: 0.01),
+                            Colors.transparent,
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    children: [
-                      for (var i = 0; i < _icons.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 4),
-                        KeyedSubtree(
-                          key: i == 0 ? dashboardItemKey : null,
-                          child: _DrawerTile(
-                            icon: _icons[i],
-                            title: _titles[i],
-                            isSelected: selectedIndex == i,
-                            onTap: () {
-                              onItemSelected(i);
-                              Navigator.pop(context);
-                            },
+                  SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            14.w,
+                            12.h,
+                            14.w,
+                            16.h,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Image.asset(
+                              AppAssets.inzoLogo,
+                              height: _kDrawerLogoHeight.h,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView(
+                            padding: EdgeInsets.symmetric(horizontal: 8.w),
+                            children: [
+                              for (var i = 0; i < navItems.length; i++) ...[
+                                if (i > 0) SizedBox(height: 6.h),
+                                KeyedSubtree(
+                                  key: navItems[i].pageIndex == _dashboardPageIndex
+                                      ? dashboardItemKey
+                                      : null,
+                                  child: _DrawerTile(
+                                    icon: navItems[i].icon,
+                                    title: navItems[i].title,
+                                    isSelected:
+                                        selectedIndex == navItems[i].pageIndex,
+                                    onTap: () {
+                                      onItemSelected(navItems[i].pageIndex);
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                ),
+                              ],
+                              Padding(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  6.w,
+                                  12.h,
+                                  6.w,
+                                  16.h,
+                                ),
+                                child: Divider(
+                                  color: AppColors.white.withValues(alpha: 0.08),
+                                  height: 1,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                      Padding(
-                        padding:
-                            const EdgeInsetsDirectional.fromSTEB(8, 16, 8, 24),
-                        child: Divider(
-                          color: AppColors.white.withValues(alpha: 0.12),
-                          height: 1,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -133,42 +175,63 @@ class _DrawerTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Ink(
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.navy : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            color: isSelected
+                ? AppColors.white.withValues(alpha: 0.06)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10.r),
+            border: isSelected
+                ? Border.all(
+                    color: AppColors.white.withValues(alpha: 0.08),
+                  )
+                : null,
           ),
           child: IntrinsicHeight(
             child: Row(
               children: [
                 if (isSelected)
                   Container(
-                    width: 4,
-                    decoration: const BoxDecoration(
+                    width: 3.w,
+                    decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadiusDirectional.horizontal(
-                        start: Radius.circular(4),
+                        start: Radius.circular(3.r),
                       ),
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-                  child: Icon(icon, color: AppColors.white, size: 22),
+                  padding: EdgeInsetsDirectional.only(start: 10.w, end: 6.w),
+                  child: Icon(
+                    icon,
+                    color: AppColors.white.withValues(
+                      alpha: isSelected ? 1 : 0.88,
+                    ),
+                    size: _kDrawerIconSize.sp,
+                  ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 12,
+                    padding: EdgeInsets.symmetric(
+                      vertical: 11.h,
+                      horizontal: 8.w,
                     ),
                     child: Text(
                       title,
                       textAlign: TextAlign.start,
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.white.withValues(
+                          alpha: isSelected ? 1 : 0.88,
+                        ),
+                        fontSize: 13.sp,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        height: 1.25,
                       ),
                     ),
                   ),

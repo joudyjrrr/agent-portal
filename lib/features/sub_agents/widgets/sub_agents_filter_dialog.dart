@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../models/sub_agents_filters.dart';
 
-const Color _dialogBg = Color(0xFF0B0E1E);
 const Color _purple = Color(0xFF9333EA);
-const Color _fieldBg = Color(0xFF12162B);
+const Color _fieldBg = Color(0xFF12244A);
 
 Future<SubAgentsFilters?> showSubAgentsFilterDialog(
   BuildContext context, {
@@ -61,129 +61,139 @@ class _SubAgentsFilterDialogState extends State<SubAgentsFilterDialog> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        return Dialog(
-          backgroundColor: _dialogBg,
-          insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-            side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close, color: AppColors.white),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                    const Spacer(),
-                    Text(
-                      AppStrings.filters,
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      width: 34.w,
-                      height: 34.w,
-                      decoration: BoxDecoration(
-                        color: _purple.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
-                          color: _purple.withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.tune_rounded,
-                        color: _purple,
-                        size: 18.sp,
-                      ),
-                    ),
-                  ],
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20.r),
+              child: DecoratedBox(
+                decoration: appProfileDialogDecoration(
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
-              ),
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.white.withValues(alpha: 0.08),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _FilterField(
-                      label: AppStrings.subAgentName,
-                      controller: _nameCtrl,
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34.w,
+                            height: 34.w,
+                            decoration: BoxDecoration(
+                              color: _purple.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: _purple.withValues(alpha: 0.5),
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.tune_rounded,
+                              color: _purple,
+                              size: 18.sp,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Text(
+                            AppStrings.filters,
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(Icons.close, color: AppColors.white),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                          ),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: 12.h),
-                    _FilterField(
-                      label: AppStrings.accountNumber,
-                      controller: _accountCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.white.withValues(alpha: 0.08),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _FilterField(
+                            label: AppStrings.subAgentName,
+                            controller: _nameCtrl,
+                          ),
+                          SizedBox(height: 12.h),
+                          _FilterField(
+                            label: AppStrings.accountNumber,
+                            controller: _accountCtrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 14.h),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: FilledButton(
+                              onPressed: () =>
+                                  Navigator.pop(context, _buildFilters()),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _purple,
+                                foregroundColor: AppColors.white,
+                                padding: EdgeInsets.symmetric(vertical: 13.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              child: Text(
+                                AppStrings.applyFilters,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor:
+                                    AppColors.white.withValues(alpha: 0.7),
+                                side: BorderSide(
+                                  color: AppColors.white.withValues(alpha: 0.15),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 13.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              child: Text(
+                                AppStrings.cancel,
+                                style: TextStyle(fontSize: 13.sp),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 14.h),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: FilledButton(
-                        onPressed: () =>
-                            Navigator.pop(context, _buildFilters()),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _purple,
-                          foregroundColor: AppColors.white,
-                          padding: EdgeInsets.symmetric(vertical: 13.h),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          AppStrings.applyFilters,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.white.withValues(alpha: 0.7),
-                          side: BorderSide(
-                            color: AppColors.white.withValues(alpha: 0.15),
-                          ),
-                          padding: EdgeInsets.symmetric(vertical: 13.h),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          AppStrings.cancel,
-                          style: TextStyle(fontSize: 13.sp),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         );
       },

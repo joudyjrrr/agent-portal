@@ -4,12 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/client_stats_repository.dart';
 import '../models/client_stats.dart';
 
-const Color _dialogBg = Color(0xFF0B0E1E);
-const Color _cardBg = Color(0xFF12162B);
 const Color _cyan = Color(0xFF22D3EE);
 const Color _purple = Color(0xFF9333EA);
 const Color _orange = Color(0xFFF97316);
@@ -75,59 +74,66 @@ class _ClientsStatsDialogState extends State<ClientsStatsDialog> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        return Dialog(
-          backgroundColor: _dialogBg,
-          insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-            side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: 0.92.sh),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
-                  child: Row(
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20.r),
+              child: DecoratedBox(
+                decoration: appProfileDialogDecoration(
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: 0.92.sh),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close, color: AppColors.white),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                      const Spacer(),
-                      Text(
-                        AppStrings.statistics,
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34.w,
+                              height: 34.w,
+                              decoration: BoxDecoration(
+                                color: _cyan.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(10.r),
+                                border: Border.all(
+                                  color: _cyan.withValues(alpha: 0.45),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.pie_chart_outline_rounded,
+                                color: _cyan,
+                                size: 18.sp,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              AppStrings.statistics,
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(Icons.close, color: AppColors.white),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      Container(
-                        width: 34.w,
-                        height: 34.w,
-                        decoration: BoxDecoration(
-                          color: _cyan.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: _cyan.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.pie_chart_outline_rounded,
-                          color: _cyan,
-                          size: 18.sp,
-                        ),
-                      ),
+                      Flexible(child: _buildBody()),
                     ],
                   ),
                 ),
-                Flexible(child: _buildBody()),
-              ],
+              ),
             ),
           ),
         );
@@ -225,10 +231,8 @@ class _StatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -395,10 +399,8 @@ class _CombinedSegmentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(14.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -639,10 +641,8 @@ class _AccountStatusDonutCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 18.h),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -752,10 +752,8 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-      decoration: BoxDecoration(
-        color: AppColors.navyDark,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -809,10 +807,8 @@ class _ChartCallout extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: AppColors.navyDark,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -840,10 +836,8 @@ class _CountriesDonutCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 32.h),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -885,7 +879,7 @@ class _CountriesDonutCard extends StatelessWidget {
                   AppStrings.highest,
                   style: TextStyle(
                     color: AppColors.white.withValues(alpha: 0.55),
-                    fontSize: 8.sp,
+                    fontSize: 11.sp,
                   ),
                 ),
                 Text(

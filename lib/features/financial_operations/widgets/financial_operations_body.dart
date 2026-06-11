@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../clients/models/clients_tour_content.dart';
 import '../../clients/widgets/clients_tour_overlay.dart';
@@ -15,6 +16,10 @@ import '../models/financial_transactions_filters.dart';
 import 'transaction_card.dart';
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
+
+const double _kHeaderRadius = 16;
+const double _kHeaderIconBox = 30;
+const double _kHeaderIconSize = 15;
 
 class FinancialOperationsBody extends StatefulWidget {
   const FinancialOperationsBody({super.key});
@@ -38,6 +43,7 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
   String? _error;
   FinancialTransactionsPage? _page;
   int _currentPage = 1;
+  int _perPage = 24;
   bool _tourLoading = false;
   bool _showTour = false;
   ClientsTourContent? _tourContent;
@@ -57,6 +63,7 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
     try {
       final result = await _repository.fetchHistory(
         page: page,
+        perPage: _perPage,
         filters: _filters,
       );
       if (!mounted) return;
@@ -82,9 +89,18 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
 
   void _goToPage(int page) {
     if (_page == null) return;
-    final lastPage = _page!.lastPage == 0 ? 1 : _page!.lastPage;
+    final lastPage = resolvePaginationLastPage(
+      lastPage: _page!.lastPage,
+      perPage: _perPage,
+    );
     if (page < 1 || page > lastPage || page == _currentPage) return;
     _load(page: page);
+  }
+
+  void _changePerPage(int perPage) {
+    if (perPage == _perPage) return;
+    setState(() => _perPage = perPage);
+    _load(page: 1);
   }
 
   void _onDirectionChanged(TransactionDirectionFilter direction) {
@@ -214,7 +230,10 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
 
         final page = _page!;
         final items = page.transactions;
-        final lastPage = page.lastPage == 0 ? 1 : page.lastPage;
+        final lastPage = resolvePaginationLastPage(
+          lastPage: page.lastPage,
+          perPage: _perPage,
+        );
 
         return Stack(
           children: [
@@ -278,9 +297,10 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
                       child: AppPaginationBar(
                         currentPage: _currentPage,
                         lastPage: lastPage,
-                        perPage: page.perPage == 0 ? 20 : page.perPage,
+                        perPage: _perPage,
                         onPrevious: () => _goToPage(_currentPage - 1),
                         onNext: () => _goToPage(_currentPage + 1),
+                        onPerPageChanged: _changePerPage,
                       ),
                     ),
                   ),
@@ -328,73 +348,113 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              KeyedSubtree(
-                key: balanceKey,
-                child: _BalanceChip(balance: balance),
-              ),
-              const Spacer(),
-              KeyedSubtree(
-                key: headerControlsKey,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 92.w,
-                      child: _DirectionDropdown(
-                        selected: filters.direction,
-                        onChanged: onDirectionChanged,
-                      ),
-                    ),
-                    SizedBox(width: 6.w),
-                    _IconBtn(
-                      icon: Icons.calendar_month_outlined,
-                      onTap: onDateFilterTap,
-                      active: filters.hasDateFilter,
-                    ),
-                    SizedBox(width: 6.w),
-                    _IconBtn(
-                      icon: Icons.help_outline_rounded,
-                      onTap: onTourTap,
-                      active: tourLoading,
-                    ),
-                  ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-          if (filters.hasDirectionFilter || filters.hasDateFilter) ...[
-            SizedBox(height: 10.h),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.white.withValues(alpha: 0.08),
             ),
-            SizedBox(height: 10.h),
-            if (filters.hasDirectionFilter)
-              _FilterChip(
-                label: filters.directionChipLabel,
-                onClear: onClearDirectionFilter,
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      KeyedSubtree(
+                        key: balanceKey,
+                        child: _BalanceChip(balance: balance),
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: KeyedSubtree(
+                          key: headerControlsKey,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _DirectionDropdown(
+                                  selected: filters.direction,
+                                  onChanged: onDirectionChanged,
+                                ),
+                              ),
+                              SizedBox(width: 4.w),
+                              _IconBtn(
+                                icon: Icons.calendar_month_outlined,
+                                onTap: onDateFilterTap,
+                                active: filters.hasDateFilter,
+                              ),
+                              SizedBox(width: 4.w),
+                              _IconBtn(
+                                icon: Icons.help_outline_rounded,
+                                onTap: onTourTap,
+                                active: tourLoading,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (filters.hasDirectionFilter || filters.hasDateFilter) ...[
+                    SizedBox(height: 8.h),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.white.withValues(alpha: 0.08),
+                    ),
+                    SizedBox(height: 8.h),
+                    if (filters.hasDirectionFilter)
+                      _FilterChip(
+                        label: filters.directionChipLabel,
+                        onClear: onClearDirectionFilter,
+                      ),
+                    if (filters.hasDirectionFilter && filters.hasDateFilter)
+                      SizedBox(height: 6.h),
+                    if (filters.hasDateFilter)
+                      _FilterChip(
+                        label: filters.dateChipLabel,
+                        onClear: onClearDateFilter,
+                      ),
+                  ],
+                ],
               ),
-            if (filters.hasDirectionFilter && filters.hasDateFilter)
-              SizedBox(height: 8.h),
-            if (filters.hasDateFilter)
-              _FilterChip(
-                label: filters.dateChipLabel,
-                onClear: onClearDateFilter,
-              ),
+            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -452,9 +512,9 @@ class _DirectionDropdown extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.06),
+          color: AppColors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(8.r),
           border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
         ),
@@ -465,16 +525,17 @@ class _DirectionDropdown extends StatelessWidget {
                 _labelFor(selected),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
                 style: TextStyle(
                   color: AppColors.white.withValues(alpha: 0.85),
-                  fontSize: 11.sp,
+                  fontSize: 10.sp,
                 ),
               ),
             ),
             Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppColors.white.withValues(alpha: 0.65),
-              size: 18.sp,
+              size: 14.sp,
             ),
           ],
         ),
@@ -492,9 +553,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: AppColors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
@@ -503,32 +564,33 @@ class _FilterChip extends StatelessWidget {
           Expanded(
             child: Text(
               label,
+              textAlign: TextAlign.right,
               style: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.85),
-                fontSize: 11.sp,
+                color: AppColors.white.withValues(alpha: 0.8),
+                fontSize: 10.sp,
               ),
             ),
           ),
           Material(
-            color: AppColors.accentRed.withValues(alpha: 0.12),
+            color: AppColors.accentRed.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6.r),
             child: InkWell(
               onTap: onClear,
               borderRadius: BorderRadius.circular(6.r),
               child: Container(
-                width: 24.w,
-                height: 24.w,
+                width: 22.w,
+                height: 22.w,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6.r),
                   border: Border.all(
-                    color: AppColors.accentRed.withValues(alpha: 0.35),
+                    color: AppColors.accentRed.withValues(alpha: 0.28),
                   ),
                 ),
                 child: Icon(
                   Icons.close_rounded,
-                  color: AppColors.accentRed,
-                  size: 14.sp,
+                  color: AppColors.accentRed.withValues(alpha: 0.9),
+                  size: 12.sp,
                 ),
               ),
             ),
@@ -548,12 +610,12 @@ class _BalanceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
+      alignment: AlignmentDirectional.centerEnd,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(10.r),
+          color: AppColors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(8.r),
           border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
         ),
         child: Row(
@@ -563,19 +625,19 @@ class _BalanceChip extends StatelessWidget {
               AppStrings.balance,
               style: TextStyle(
                 color: AppColors.white.withValues(alpha: 0.55),
-                fontSize: 10.sp,
+                fontSize: 11.sp,
               ),
             ),
-            SizedBox(width: 6.w),
+            SizedBox(width: 4.w),
             Container(
-              width: 6.w,
-              height: 6.w,
+              width: 5.w,
+              height: 5.w,
               decoration: const BoxDecoration(
                 color: Color(0xFF4ADE80),
                 shape: BoxShape.circle,
               ),
             ),
-            SizedBox(width: 6.w),
+            SizedBox(width: 4.w),
             Directionality(
               textDirection: TextDirection.ltr,
               child: Row(
@@ -587,16 +649,16 @@ class _BalanceChip extends StatelessWidget {
                     'USD',
                     style: TextStyle(
                       color: AppColors.white.withValues(alpha: 0.65),
-                      fontSize: 10.sp,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(width: 4.w),
+                  SizedBox(width: 3.w),
                   Text(
                     balance,
                     style: TextStyle(
                       color: AppColors.white,
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -623,28 +685,33 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = active ? const Color(0xFF15803D) : AppColors.white;
+    final iconColor = active
+        ? const Color(0xFF86EFAC)
+        : AppColors.white.withValues(alpha: 0.92);
     final borderColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.45)
+        ? const Color(0xFF86EFAC).withValues(alpha: 0.35)
         : AppColors.white.withValues(alpha: 0.1);
     final bgColor = active
-        ? const Color(0xFF15803D).withValues(alpha: 0.12)
-        : AppColors.white.withValues(alpha: 0.1);
+        ? const Color(0x1A22C55E)
+        : AppColors.white.withValues(alpha: 0.04);
 
     return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(8.r),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 32.w,
-          height: 32.w,
+          width: _kHeaderIconBox,
+          height: _kHeaderIconBox,
           decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: borderColor),
           ),
-          child: Icon(icon, color: iconColor, size: 16.sp),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: _kHeaderIconSize),
         ),
       ),
     );

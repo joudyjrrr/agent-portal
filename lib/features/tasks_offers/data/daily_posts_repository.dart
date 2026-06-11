@@ -71,15 +71,52 @@ class DailyPostsRepository {
     throw DailyPostsException(message);
   }
 
+  Future<List<DailyPostShare>> fetchMyHistory() async {
+    final response = await ApiClient.get(
+      ApiConfig.dailyPostMyHistoryPath,
+      auth: true,
+    );
+
+    final dynamic body;
+    try {
+      body = jsonDecode(response.body);
+    } catch (_) {
+      throw DailyPostsException(
+        'استجابة غير صالحة من السيرفر (${response.statusCode})',
+      );
+    }
+
+    List<dynamic>? items;
+    if (body is List) {
+      items = body;
+    } else if (body is Map<String, dynamic> &&
+        body['success'] == true &&
+        body['data'] is List) {
+      items = body['data'] as List;
+    }
+
+    if (response.statusCode == 200 && items != null) {
+      return items
+          .whereType<Map<String, dynamic>>()
+          .map(DailyPostShare.fromJson)
+          .toList();
+    }
+
+    final message = body is Map<String, dynamic>
+        ? body['message'] as String? ?? 'تعذر تحميل المشاركات'
+        : 'تعذر تحميل المشاركات';
+
+    throw DailyPostsException(message);
+  }
+
   Future<void> confirmShare({
     required int shareId,
     required String url,
   }) async {
     final response = await ApiClient.post(
-      ApiConfig.dailyPostConfirmSharePath,
+      ApiConfig.dailyPostSubmitSharePath(shareId),
       auth: true,
       body: {
-        'id': shareId,
         'url': url.trim(),
       },
     );

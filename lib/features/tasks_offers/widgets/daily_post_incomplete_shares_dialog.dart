@@ -8,11 +8,7 @@ import '../data/daily_posts_repository.dart';
 import '../models/daily_post_share.dart';
 import 'daily_post_confirm_share_dialog.dart';
 import 'publishing_dialog_transition.dart';
-
-const Color _dialogBg = Color(0xFF0B1220);
-const Color _headerBg = Color(0xFF101827);
-const Color _cardBg = Color(0xFF121A2B);
-const Color _mutedText = Color(0x8CFFFFFF);
+import 'tasks_offers_dialog_shell.dart';
 
 Future<bool?> showDailyPostIncompleteSharesDialog(
   BuildContext context, {
@@ -98,98 +94,35 @@ class _DailyPostIncompleteSharesDialogState
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        return Directionality(
-          textDirection: LocaleController.instance.textDirection,
-          child: Dialog(
-            backgroundColor: _dialogBg,
-            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-            alignment: AlignmentDirectional.center,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
-              side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 420.w, maxHeight: 0.82.sh),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: EdgeInsetsDirectional.fromSTEB(14.w, 8.h, 8.w, 12.h),
-                    decoration: BoxDecoration(
-                      color: _headerBg,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.white.withValues(alpha: 0.08),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            AppStrings.incompleteDailyPostsTitle,
-                            textAlign: TextAlign.start,
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            color: AppColors.white.withValues(alpha: 0.7),
-                            size: 20.sp,
-                          ),
-                        ),
-                      ],
-                    ),
+        return TasksOffersDialogShell(
+          title: AppStrings.incompleteDailyPostsTitle,
+          body: _loading
+              ? Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48.h),
+                  child: const Center(
+                    child: CircularProgressIndicator(color: AppColors.teal),
                   ),
-                  Flexible(
-                    child: _loading
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.teal,
-                              ),
-                            ),
-                          )
-                        : _error != null
-                            ? _MessageBox(
-                                message: _error!,
-                                onRetry: _load,
-                              )
-                            : _shares.isEmpty
-                                ? _MessageBox(
-                                    message: AppStrings.noIncompleteShares,
-                                  )
-                                : ListView.separated(
-                                    padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.w,
-                                      14.h,
-                                      14.w,
-                                      14.h,
-                                    ),
-                                    itemCount: _shares.length,
-                                    separatorBuilder: (_, _) =>
-                                        SizedBox(height: 10.h),
-                                    itemBuilder: (context, index) {
-                                      return _IncompleteShareCard(
-                                        share: _shares[index],
-                                        onConfirm: () =>
-                                            _openConfirm(_shares[index]),
-                                      );
-                                    },
-                                  ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+                )
+              : _error != null
+                  ? _MessageBox(message: _error!, onRetry: _load)
+                  : _shares.isEmpty
+                      ? _MessageBox(message: AppStrings.noIncompleteShares)
+                      : ListView.separated(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            14.w,
+                            14.h,
+                            14.w,
+                            14.h,
+                          ),
+                          itemCount: _shares.length,
+                          separatorBuilder: (_, _) => SizedBox(height: 10.h),
+                          itemBuilder: (context, index) {
+                            return _IncompleteShareCard(
+                              share: _shares[index],
+                              onConfirm: () => _openConfirm(_shares[index]),
+                            );
+                          },
+                        ),
         );
       },
     );
@@ -209,10 +142,8 @@ class _IncompleteShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: tasksOffersTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -220,6 +151,25 @@ class _IncompleteShareCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF422006).withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: const Color(0xFFFBBF24).withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Text(
+                  AppStrings.submissionStatusPending,
+                  style: TextStyle(
+                    color: const Color(0xFFFBBF24),
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,24 +190,6 @@ class _IncompleteShareCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF422006).withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: const Color(0xFFFBBF24).withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Text(
-                  AppStrings.submissionStatusPending,
-                  style: TextStyle(
-                    color: const Color(0xFFFBBF24),
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
             ],
@@ -281,13 +213,19 @@ class _IncompleteShareCard extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Transform.rotate(
-                        angle: -0.785398,
-                        child: Icon(
-                          Icons.send_rounded,
-                          color: AppColors.white,
-                          size: 14.sp,
-                        ),
+                      Builder(
+                        builder: (context) {
+                          final isRtl =
+                              Directionality.of(context) == TextDirection.rtl;
+                          return Transform.rotate(
+                            angle: isRtl ? -0.785398 : 0.785398,
+                            child: Icon(
+                              Icons.send_rounded,
+                              color: AppColors.white,
+                              size: 14.sp,
+                            ),
+                          );
+                        },
                       ),
                       SizedBox(width: 6.w),
                       Text(
@@ -329,7 +267,7 @@ class _MessageBox extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: _mutedText, fontSize: 13.sp),
+            style: TextStyle(color: tasksOffersMutedText, fontSize: 13.sp),
           ),
           if (onRetry != null) ...[
             SizedBox(height: 10.h),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../core/locale/app_locale.dart';
 import '../core/locale/app_strings.dart';
 import '../core/locale/locale_controller.dart';
+import '../core/session/session_guard.dart';
 import '../core/theme/app_theme.dart';
 import 'app_start_page.dart';
 
@@ -23,16 +25,23 @@ class MyApp extends StatelessWidget {
             final localeController = LocaleController.instance;
 
             return MaterialApp(
+              navigatorKey: SessionGuard.navigatorKey,
               title: AppStrings.appTitle,
               debugShowCheckedModeBanner: false,
               locale: localeController.locale,
               supportedLocales: AppLocale.supported,
               localizationsDelegates: AppLocale.delegates,
-              theme: AppTheme.light,
+              theme: AppTheme.dark,
+              themeMode: ThemeMode.dark,
               builder: (context, appChild) {
-                return Directionality(
-                  textDirection: localeController.textDirection,
-                  child: appChild ?? const SizedBox.shrink(),
+                SystemChrome.setSystemUIOverlayStyle(AppTheme.darkOverlay);
+
+                return AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: AppTheme.darkOverlay,
+                  child: Directionality(
+                    textDirection: localeController.textDirection,
+                    child: appChild ?? const SizedBox.shrink(),
+                  ),
                 );
               },
               home: child,

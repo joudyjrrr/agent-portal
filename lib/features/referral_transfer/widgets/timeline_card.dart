@@ -47,12 +47,17 @@ class TimelineCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    item.displayDate,
-                    style: TextStyle(
-                      color: AppColors.white.withValues(alpha: 0.72),
-                      fontSize: 9.5.sp,
-                      height: 1.2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      item.displayDate,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: AppColors.white.withValues(alpha: 0.72),
+                        fontSize: 9.sp,
+                        height: 1.1,
+                      ),
                     ),
                   ),
                 ),

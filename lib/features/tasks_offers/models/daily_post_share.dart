@@ -5,6 +5,7 @@ class DailyPostShare {
     required this.requestedAt,
     required this.status,
     this.url,
+    this.sharedAt,
   });
 
   final int id;
@@ -12,14 +13,20 @@ class DailyPostShare {
   final String requestedAt;
   final int status;
   final String? url;
+  final String? sharedAt;
 
   factory DailyPostShare.fromJson(Map<String, dynamic> json) {
+    final requestedAt = json['requested_at'] as String? ?? '';
+    final requestDate = json['request_date'] as String? ??
+        (requestedAt.isNotEmpty ? requestedAt.split(' ').first : '');
+
     return DailyPostShare(
       id: _parseInt(json['id']),
-      requestDate: json['request_date'] as String? ?? '',
-      requestedAt: json['requested_at'] as String? ?? '',
+      requestDate: requestDate,
+      requestedAt: requestedAt,
       status: _parseInt(json['status']),
       url: json['url'] as String?,
+      sharedAt: json['shared_at'] as String?,
     );
   }
 
@@ -39,6 +46,21 @@ class DailyPostShare {
       return '${_flipDate(parts[0])} ${parts[1]}';
     }
     return requestedAt;
+  }
+
+  String get displaySharedAt {
+    if (sharedAt == null || sharedAt!.isEmpty) return '-';
+    final parts = sharedAt!.split(' ');
+    if (parts.length == 2) {
+      return '${_flipDate(parts[0])} ${parts[1]}';
+    }
+    return sharedAt!;
+  }
+
+  String? get displayUrl {
+    final value = url?.trim();
+    if (value == null || value.isEmpty) return null;
+    return value;
   }
 
   static String _flipDate(String value) {

@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../models/clients_filters.dart';
 
-const Color _dialogBg = Color(0xFF0B0E1E);
 const Color _purple = Color(0xFF9333EA);
-const Color _fieldBg = Color(0xFF12162B);
+const Color _fieldBg = Color(0xFF12244A);
 
 Future<ClientsFilters?> showClientsFilterDialog(
   BuildContext context, {
@@ -100,63 +100,67 @@ class _ClientsFilterDialogState extends State<ClientsFilterDialog> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        return Dialog(
-          backgroundColor: _dialogBg,
-          insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-            side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: 0.9.sh),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close, color: AppColors.white),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                      const Spacer(),
-                      Text(
-                        AppStrings.filters,
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Container(
-                        width: 34.w,
-                        height: 34.w,
-                        decoration: BoxDecoration(
-                          color: _purple.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: _purple.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.tune_rounded,
-                          color: _purple,
-                          size: 18.sp,
-                        ),
-                      ),
-                    ],
-                  ),
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20.r),
+              child: DecoratedBox(
+                decoration: appProfileDialogDecoration(
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 10.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: 0.9.sh),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34.w,
+                              height: 34.w,
+                              decoration: BoxDecoration(
+                                color: _purple.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(10.r),
+                                border: Border.all(
+                                  color: _purple.withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.tune_rounded,
+                                color: _purple,
+                                size: 18.sp,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              AppStrings.filters,
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(Icons.close, color: AppColors.white),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 10.h),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
                         Row(
                           children: [
                             Expanded(
@@ -276,8 +280,13 @@ class _ClientsFilterDialogState extends State<ClientsFilterDialog> {
                   padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 14.h),
                   child: Row(
                     children: [
+                      _DialogIconBtn(
+                        icon: Icons.filter_alt_off_rounded,
+                        onTap: () =>
+                            Navigator.pop(context, ClientsFilters.empty),
+                      ),
+                      SizedBox(width: 8.w),
                       Expanded(
-                        flex: 2,
                         child: FilledButton(
                           onPressed: () =>
                               Navigator.pop(context, _buildFilters()),
@@ -298,26 +307,10 @@ class _ClientsFilterDialogState extends State<ClientsFilterDialog> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor:
-                                AppColors.white.withValues(alpha: 0.7),
-                            side: BorderSide(
-                              color: AppColors.white.withValues(alpha: 0.15),
-                            ),
-                            padding: EdgeInsets.symmetric(vertical: 13.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                          ),
-                          child: Text(
-                            AppStrings.cancel,
-                            style: TextStyle(fontSize: 13.sp),
-                          ),
-                        ),
+                      SizedBox(width: 8.w),
+                      _DialogIconBtn(
+                        icon: Icons.arrow_back_rounded,
+                        onTap: () => Navigator.pop(context),
                       ),
                     ],
                   ),
@@ -325,8 +318,49 @@ class _ClientsFilterDialogState extends State<ClientsFilterDialog> {
               ],
             ),
           ),
+        ),
+      ),
+    ),
         );
       },
+    );
+  }
+}
+
+class _DialogIconBtn extends StatelessWidget {
+  const _DialogIconBtn({
+    required this.icon,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10.r),
+        child: Container(
+          width: 42.w,
+          height: 42.w,
+          decoration: BoxDecoration(
+            color: AppColors.white.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(
+              color: AppColors.white.withValues(alpha: 0.12),
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            color: AppColors.white.withValues(alpha: 0.85),
+            size: 18.sp,
+          ),
+        ),
+      ),
     );
   }
 }

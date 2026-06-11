@@ -1,3 +1,5 @@
+import 'company_request.dart';
+
 class PublishingTask {
   const PublishingTask({
     required this.id,
@@ -8,6 +10,7 @@ class PublishingTask {
     required this.remaining,
     required this.canSubmit,
     required this.allowedPlatforms,
+    this.companyRequests = const [],
   });
 
   final int? id;
@@ -18,6 +21,9 @@ class PublishingTask {
   final int remaining;
   final bool canSubmit;
   final List<int> allowedPlatforms;
+  final List<CompanyRequest> companyRequests;
+
+  bool get hasCompanyRequests => companyRequests.isNotEmpty;
 
   double get progress {
     if (requiredMonthly <= 0) return 0;
@@ -139,6 +145,7 @@ class PublishingTask {
 
   factory PublishingTask.fromJson(Map<String, dynamic> json) {
     final platforms = json['allowed_platforms'];
+    final companyRequestsRaw = json['company_requests'];
     return PublishingTask(
       id: _parseNullableInt(json['id']),
       name: json['name'] as String? ?? '',
@@ -149,6 +156,12 @@ class PublishingTask {
       canSubmit: json['can_submit'] == true,
       allowedPlatforms: platforms is List
           ? platforms.map((e) => _parseInt(e)).toList()
+          : const [],
+      companyRequests: companyRequestsRaw is List
+          ? companyRequestsRaw
+              .whereType<Map<String, dynamic>>()
+              .map(CompanyRequest.fromJson)
+              .toList()
           : const [],
     );
   }

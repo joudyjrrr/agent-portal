@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/session/app_session.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/tiers/agent_tier_service.dart';
 import '../../clients/models/clients_tour_content.dart';
@@ -17,7 +18,9 @@ import '../models/daily_post_share.dart';
 import '../models/publishing_task.dart';
 import '../models/tasks_offers_access.dart';
 import 'change_to_exclusive_dialog.dart';
+import 'company_requests_dialog.dart';
 import 'daily_post_incomplete_shares_dialog.dart';
+import 'daily_post_my_shares_dialog.dart';
 import 'publishing_my_submissions_dialog.dart';
 import 'publishing_submit_dialog.dart';
 import 'publishing_task_card.dart';
@@ -27,6 +30,10 @@ const Color _gold = Color(0xFFD4AF37);
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
 final Color _barBg = AppColors.white.withValues(alpha: 0.12);
+
+const double _kHeaderRadius = 16;
+const double _kHeaderIconBox = 30;
+const double _kHeaderIconSize = 15;
 
 class TasksOffersBody extends StatefulWidget {
   const TasksOffersBody({super.key});
@@ -156,7 +163,24 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
     }
   }
 
+  Future<void> _onCompanyRequests(PublishingTask task) async {
+    final refreshed = await showCompanyRequestsDialog(context, task: task);
+    if (refreshed == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.submissionSentSuccess)),
+      );
+      await _load();
+    }
+  }
+
   Future<void> _onMySubmissions(PublishingTask task) async {
+    if (task.isDailyPost) {
+      await showDailyPostMySharesDialog(
+        context,
+        taskName: AppStrings.publishingTaskName(task.name),
+      );
+      return;
+    }
     await showPublishingMySubmissionsDialog(context, task: task);
   }
 
@@ -420,9 +444,11 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
       onUpgradeToExclusive: _showChangeToExclusive,
       activeDailySharesCount:
           task.isDailyPost ? _activeDailySharesCount : 0,
-      onSubmit: task.opensStandardSubmitDialog
-          ? () => _onSubmitTask(task)
-          : null,
+      onSubmit: task.hasCompanyRequests || !task.opensStandardSubmitDialog
+          ? null
+          : () => _onSubmitTask(task),
+      onCompanyRequests:
+          task.hasCompanyRequests ? () => _onCompanyRequests(task) : null,
       onRequestDailyPost: task.isDailyPost ? _onRequestDailyPost : null,
       onIncompleteDailyShares:
           task.isDailyPost ? _onIncompleteDailyShares : null,
@@ -865,147 +891,189 @@ class _HeaderPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          KeyedSubtree(
-            key: headerStatsKey,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _DualMetricCard(
-                    rightLabel: AppStrings.dueSalary,
-                    rightValue: _format(salary.salary),
-                    leftLabel: AppStrings.baseSalary,
-                    leftValue: _format(salary.baseSalary),
-                    progress: salary.salaryProgress,
-                    muteRight: salary.salary == 0,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: _DualMetricCard(
-                    rightLabel: AppStrings.totalPoints,
-                    rightValue: _format(salary.points),
-                    leftLabel: AppStrings.totalPoints,
-                    leftValue: _format(salary.pointsTarget),
-                    progress: salary.pointsProgress,
-                    muteRight: salary.points == 0,
-                  ),
-                ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: _DualMetricCard(
-                    rightLabel: AppStrings.depositedAccountsLot,
-                    rightValue: _format(salary.lot),
-                    leftLabel: AppStrings.lot,
-                    leftValue: _format(salary.lotTarget),
-                    progress: salary.lotProgress,
-                    muteRight: salary.lot == 0,
-                  ),
-                ),
-              ],
-            ),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
           ),
-          SizedBox(height: 10.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: KeyedSubtree(
-                  key: lotBonusKey,
-                  child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF22C55E).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: const Color(0xFF22C55E).withValues(alpha: 0.22),
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  KeyedSubtree(
+                    key: headerStatsKey,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          AppStrings.lotReward,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.white.withValues(alpha: 0.72),
-                            fontSize: 10.sp,
-                            height: 1.1,
+                        Expanded(
+                          child: _DualMetricCard(
+                            rightLabel: AppStrings.dueSalary,
+                            rightValue: _format(salary.salary),
+                            leftLabel: AppStrings.baseSalary,
+                            leftValue: _format(salary.baseSalary),
+                            progress: salary.salaryProgress,
+                            muteRight: salary.salary == 0,
                           ),
                         ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          '\$${_format(salary.lotsReward)}',
-                          style: TextStyle(
-                            color: const Color(0xFF7CB896),
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w700,
-                            height: 1,
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: _DualMetricCard(
+                            rightLabel: AppStrings.totalPoints,
+                            rightValue: _format(salary.points),
+                            leftLabel: AppStrings.totalPoints,
+                            leftValue: _format(salary.pointsTarget),
+                            progress: salary.pointsProgress,
+                            muteRight: salary.points == 0,
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: _DualMetricCard(
+                            rightLabel: AppStrings.depositedAccountsLot,
+                            rightValue: _format(salary.lot),
+                            leftLabel: AppStrings.lot,
+                            leftValue: _format(salary.lotTarget),
+                            progress: salary.lotProgress,
+                            muteRight: salary.lot == 0,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: KeyedSubtree(
+                          key: lotBonusKey,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 6.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF22C55E).withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: const Color(0xFF22C55E).withValues(alpha: 0.22),
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  AppStrings.lotReward,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.white.withValues(alpha: 0.72),
+                                    fontSize: 11.sp,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                SizedBox(height: 3.h),
+                                Text(
+                                  '\$${_format(salary.lotsReward)}',
+                                  style: TextStyle(
+                                    color: const Color(0xFF7CB896),
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 6.w),
+                      _ToolbarIconButton(
+                        icon: Icons.help_outline_rounded,
+                        onTap: canTour ? onTourTap : () {},
+                        active: tourLoading,
+                      ),
+                      SizedBox(width: 4.w),
+                      _ToolbarIconButton(
+                        icon: Icons.sync_rounded,
+                        onTap: loading ? () {} : onRefresh,
+                        active: loading,
+                        activeColor: const Color(0xFF9333EA),
+                      ),
+                      SizedBox(width: 4.w),
+                      KeyedSubtree(
+                        key: statsButtonKey,
+                        child: _ToolbarIconButton(
+                          icon: Icons.pie_chart_outline_rounded,
+                          onTap: onStatsTap,
+                          activeColor: const Color(0xFF9333EA),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SummaryStatCard(
+                          label: AppStrings.sentSubmissions,
+                          value:
+                              '${salary.sent.toInt()} / ${salary.sentTarget.toInt()}',
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: _SummaryStatCard(
+                          label: AppStrings.canApplySubmissions,
+                          value: '${salary.canApply.toInt()}',
+                          highlight: salary.canApply > 0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              SizedBox(width: 10.w),
-              _ToolbarIconButton(
-                icon: Icons.help_outline_rounded,
-                onTap: canTour ? onTourTap : () {},
-                active: tourLoading,
-              ),
-              SizedBox(width: 6.w),
-              _ToolbarIconButton(
-                icon: Icons.sync_rounded,
-                onTap: loading ? () {} : onRefresh,
-                active: loading,
-                activeColor: const Color(0xFF9333EA),
-              ),
-              SizedBox(width: 6.w),
-              KeyedSubtree(
-                key: statsButtonKey,
-                child: _ToolbarIconButton(
-                  icon: Icons.pie_chart_outline_rounded,
-                  onTap: onStatsTap,
-                  activeColor: const Color(0xFF9333EA),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 10.h),
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryStatCard(
-                  label: AppStrings.sentSubmissions,
-                  value: '${salary.sent.toInt()} / ${salary.sentTarget.toInt()}',
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: _SummaryStatCard(
-                  label: AppStrings.canApplySubmissions,
-                  value: '${salary.canApply.toInt()}',
-                  highlight: salary.canApply > 0,
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1031,10 +1099,10 @@ class _DualMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12.r),
+        color: AppColors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(10.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -1060,12 +1128,12 @@ class _DualMetricCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           ClipRRect(
             borderRadius: BorderRadius.circular(4.r),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 4.h,
+              minHeight: 3.h,
               backgroundColor: _barBg,
               color: AppColors.gold,
             ),
@@ -1099,24 +1167,15 @@ class _MetricColumn extends StatelessWidget {
       crossAxisAlignment: crossAxisAlignment,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: double.infinity,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: alignEnd
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              textAlign: textAlign,
-              style: TextStyle(
-                color: _mutedText,
-                fontSize: 7.5.sp,
-                height: 1.1,
-              ),
-            ),
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: textAlign,
+          style: TextStyle(
+            color: _mutedText,
+            fontSize: 11.sp,
+            height: 1.15,
           ),
         ),
         SizedBox(height: 3.h),
@@ -1125,7 +1184,7 @@ class _MetricColumn extends StatelessWidget {
           textAlign: textAlign,
           style: TextStyle(
             color: muted ? _mutedText : AppColors.white,
-            fontSize: 12.sp,
+            fontSize: 10.sp,
             fontWeight: FontWeight.w600,
             height: 1,
           ),
@@ -1149,10 +1208,10 @@ class _SummaryStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12.r),
+        color: AppColors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(10.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
@@ -1164,15 +1223,15 @@ class _SummaryStatCard extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: _mutedText, fontSize: 10.sp),
+              style: TextStyle(color: _mutedText, fontSize: 11.sp),
             ),
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: 6.w),
           Text(
             value,
             style: TextStyle(
               color: highlight ? AppColors.teal : AppColors.white,
-              fontSize: 14.sp,
+              fontSize: 12.sp,
               fontWeight: FontWeight.w700,
               height: 1,
             ),
@@ -1198,28 +1257,40 @@ class _ToolbarIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? activeColor : AppColors.white;
+    final useGreenActive = activeColor == AppColors.white;
+    final iconColor = active
+        ? (useGreenActive
+            ? const Color(0xFF86EFAC)
+            : activeColor)
+        : AppColors.white.withValues(alpha: 0.92);
     final borderColor = active
-        ? activeColor.withValues(alpha: 0.45)
-        : AppColors.white.withValues(alpha: 0.12);
+        ? (useGreenActive
+            ? const Color(0xFF86EFAC).withValues(alpha: 0.35)
+            : activeColor.withValues(alpha: 0.45))
+        : AppColors.white.withValues(alpha: 0.1);
     final bgColor = active
-        ? activeColor.withValues(alpha: 0.12)
-        : AppColors.white.withValues(alpha: 0.06);
+        ? (useGreenActive
+            ? const Color(0x1A22C55E)
+            : activeColor.withValues(alpha: 0.12))
+        : AppColors.white.withValues(alpha: 0.04);
 
     return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(8.r),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 32.w,
-          height: 36.h,
+          width: _kHeaderIconBox,
+          height: _kHeaderIconBox,
           decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: borderColor),
           ),
-          child: Icon(icon, color: color, size: 15.sp),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: _kHeaderIconSize),
         ),
       ),
     );

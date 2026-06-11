@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../home/widgets/date_range_picker_dialog.dart';
 import '../data/agency_country_flow_repository.dart';
@@ -14,9 +15,8 @@ import '../models/agency_country_flow_stats.dart';
 import '../models/agency_statistics.dart';
 import '../models/timeline_filters.dart';
 
-const Color _dialogBg = Color(0xFF0B0E1E);
-const Color _cardBg = Color(0xFF12162B);
 const Color _purple = Color(0xFF9333EA);
+const Color _fieldBg = Color(0xFF12244A);
 const Color _inColor = Color(0xFF247963);
 const Color _inColorShine = Color(0xFF3A9A7E);
 const Color _outColor = Color(0xFFE11D48);
@@ -200,37 +200,33 @@ class _ReferralTransferStatsDialogState
                 padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
                 child: Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 34.w,
-                          height: 34.w,
-                          decoration: BoxDecoration(
-                            color: _purple.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(10.r),
-                            border: Border.all(
-                              color: _purple.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.schedule_rounded,
-                            color: _purple,
-                            size: 18.sp,
-                          ),
+                    Container(
+                      width: 34.w,
+                      height: 34.w,
+                      decoration: BoxDecoration(
+                        color: _purple.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(
+                          color: _purple.withValues(alpha: 0.5),
                         ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          AppStrings.referralTransferStatsTitle,
-                          style: TextStyle(
-                            color: AppColors.white,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                      ),
+                      child: Icon(
+                        Icons.schedule_rounded,
+                        color: _purple,
+                        size: 18.sp,
+                      ),
                     ),
-                    const Spacer(),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        AppStrings.referralTransferStatsTitle,
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                     IconButton(
                       onPressed: _closeDialog,
                       icon: const Icon(Icons.close, color: AppColors.white),
@@ -254,7 +250,7 @@ class _ReferralTransferStatsDialogState
                     Row(
                       children: [
                         Material(
-                          color: AppColors.white.withValues(alpha: 0.1),
+                          color: AppColors.white.withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(8.r),
                           child: InkWell(
                             onTap: _pickDateRange,
@@ -285,7 +281,7 @@ class _ReferralTransferStatsDialogState
                               vertical: 8.h,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.white.withValues(alpha: 0.06),
+                              color: _fieldBg,
                               borderRadius: BorderRadius.circular(8.r),
                               border: Border.all(
                                 color: AppColors.white.withValues(alpha: 0.08),
@@ -310,29 +306,33 @@ class _ReferralTransferStatsDialogState
           ),
         );
 
+        final shell = ClipRRect(
+          borderRadius: BorderRadius.circular(20.r),
+          child: DecoratedBox(
+            decoration: appProfileDialogDecoration(
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            child: content,
+          ),
+        );
+
         if (widget.embedded) {
-          return Material(
-            color: _dialogBg,
-            borderRadius: BorderRadius.circular(20.r),
-            clipBehavior: Clip.antiAlias,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
-              ),
-              child: content,
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Material(
+              color: Colors.transparent,
+              child: shell,
             ),
           );
         }
 
-        return Dialog(
-          backgroundColor: _dialogBg,
-          insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 20.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-            side: BorderSide(color: AppColors.white.withValues(alpha: 0.08)),
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 20.h),
+            child: shell,
           ),
-          child: content,
         );
       },
     );
@@ -427,7 +427,7 @@ class _ViewToggle extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: _fieldBg,
         borderRadius: BorderRadius.circular(10.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
@@ -749,10 +749,8 @@ class _DetailedSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -836,7 +834,7 @@ class _DetailFilterChip extends StatelessWidget {
                 color: selected
                     ? accent
                     : AppColors.white.withValues(alpha: 0.55),
-                fontSize: 9.sp,
+                fontSize: 11.sp,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -878,10 +876,8 @@ class _CountryBreakdownCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(10.w),
-      decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.03),
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1027,17 +1023,15 @@ class _StatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: appProfileTileDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.right,
             style: TextStyle(
               color: AppColors.white,
               fontSize: 12.sp,
@@ -1123,7 +1117,7 @@ class _CountryBarChart extends StatelessWidget {
                       }
                       return Text(
                         value.toInt().toString(),
-                        style: TextStyle(color: _mutedText, fontSize: 9.sp),
+                        style: TextStyle(color: _mutedText, fontSize: 11.sp),
                       );
                     },
                   ),
@@ -1141,7 +1135,7 @@ class _CountryBarChart extends StatelessWidget {
                         padding: EdgeInsets.only(top: 6.h),
                         child: Text(
                           countries[index].country,
-                          style: TextStyle(color: _mutedText, fontSize: 9.sp),
+                          style: TextStyle(color: _mutedText, fontSize: 11.sp),
                         ),
                       );
                     },
@@ -1245,7 +1239,7 @@ class _TotalDonutChart extends StatelessWidget {
                     AppStrings.total,
                     style: TextStyle(
                       color: AppColors.white.withValues(alpha: 0.55),
-                      fontSize: 9.sp,
+                      fontSize: 11.sp,
                     ),
                   ),
                   Text(
@@ -1300,7 +1294,7 @@ class _SummaryBadge extends StatelessWidget {
         label,
         style: TextStyle(
           color: color,
-          fontSize: 9.sp,
+          fontSize: 11.sp,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -1339,7 +1333,7 @@ class _LegendDot extends StatelessWidget {
           label,
           style: TextStyle(
             color: AppColors.white.withValues(alpha: 0.65),
-            fontSize: 9.sp,
+            fontSize: 11.sp,
           ),
         ),
       ],

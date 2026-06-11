@@ -9,19 +9,18 @@ import '../../../core/locale/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/salary_statistics_repository.dart';
 import '../models/salary_statistics.dart';
+import 'publishing_dialog_transition.dart';
+import 'tasks_offers_dialog_shell.dart';
 
-const Color _dialogBg = Color(0xFF0B0E1E);
-const Color _cardBg = Color(0xFF12162B);
 const Color _chartBg = Color(0xFF0A1628);
 const Color _cyan = Color(0xFF22D3EE);
 const Color _purple = Color(0xFF9333EA);
 const Color _mutedText = Color(0xFFB0B8C8);
 
 Future<void> showSalaryStatisticsDialog(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
-    builder: (_) => const SalaryStatisticsDialog(),
+  return showPublishingSlideDialog<void>(
+    context,
+    child: const SalaryStatisticsDialog(),
   );
 }
 
@@ -92,84 +91,53 @@ class _SalaryStatisticsDialogState extends State<SalaryStatisticsDialog> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
-        final content = ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: 0.92.sh),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 10.h),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: _closeDialog,
-                      icon: const Icon(Icons.close, color: AppColors.white),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                    const Spacer(),
-                    Text(
-                      AppStrings.salaryStatistics,
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      width: 34.w,
-                      height: 34.w,
-                      decoration: BoxDecoration(
-                        color: _purple.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
-                          color: _purple.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.pie_chart_outline_rounded,
-                        color: _purple,
-                        size: 18.sp,
-                      ),
-                    ),
-                  ],
+        if (widget.embedded) {
+          return TasksOffersDialogShell(
+            embedded: true,
+            title: AppStrings.salaryStatistics,
+            onClose: _closeDialog,
+            maxHeight: 0.92.sh,
+            headerTrailing: Container(
+              width: 34.w,
+              height: 34.w,
+              decoration: BoxDecoration(
+                color: _purple.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10.r),
+                border: Border.all(
+                  color: _purple.withValues(alpha: 0.45),
                 ),
               ),
-              Flexible(child: _buildBody()),
-            ],
-          ),
-        );
+              child: Icon(
+                Icons.pie_chart_outline_rounded,
+                color: _purple,
+                size: 18.sp,
+              ),
+            ),
+            body: _buildBody(),
+          );
+        }
 
-        return Directionality(
-          textDirection: LocaleController.instance.textDirection,
-          child: widget.embedded
-              ? Material(
-                  color: _dialogBg,
-                  borderRadius: BorderRadius.circular(20.r),
-                  clipBehavior: Clip.antiAlias,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: content,
-                  ),
-                )
-              : Dialog(
-                  backgroundColor: _dialogBg,
-                  insetPadding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
-                    side: BorderSide(
-                      color: AppColors.white.withValues(alpha: 0.08),
-                    ),
-                  ),
-                  child: content,
-                ),
+        return TasksOffersDialogShell(
+          title: AppStrings.salaryStatistics,
+          onClose: _closeDialog,
+          maxHeight: 0.92.sh,
+          headerTrailing: Container(
+            width: 34.w,
+            height: 34.w,
+            decoration: BoxDecoration(
+              color: _purple.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(
+                color: _purple.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Icon(
+              Icons.pie_chart_outline_rounded,
+              color: _purple,
+              size: 18.sp,
+            ),
+          ),
+          body: _buildBody(),
         );
       },
     );
@@ -216,7 +184,7 @@ class _SalaryStatisticsDialogState extends State<SalaryStatisticsDialog> {
     final latest = stats.latest;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 16.h),
+      padding: EdgeInsetsDirectional.fromSTEB(14.w, 0, 14.w, 16.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -246,10 +214,8 @@ class _PointsLotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: tasksOffersTileDecoration(
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,16 +277,19 @@ class _PaidSalaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: _cardBg,
+      decoration: tasksOffersTileDecoration(
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              _ValueBadge(
+                value: 'USD ${_formatValue(latest?.paidSalary ?? 0)}',
+                color: _cyan,
+              ),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,10 +306,6 @@ class _PaidSalaryCard extends StatelessWidget {
                     _LegendDot(label: AppStrings.paidSalary, color: _cyan),
                   ],
                 ),
-              ),
-              _ValueBadge(
-                value: 'USD ${_formatValue(latest?.paidSalary ?? 0)}',
-                color: _cyan,
               ),
             ],
           ),
@@ -446,7 +411,7 @@ class _GroupedPointsLotChart extends StatelessWidget {
                         value.toInt().toString(),
                         style: TextStyle(
                           color: _mutedText,
-                          fontSize: 8.sp,
+                          fontSize: 11.sp,
                         ),
                       );
                     },
@@ -467,7 +432,7 @@ class _GroupedPointsLotChart extends StatelessWidget {
                           entries[index].chartLabel,
                           style: TextStyle(
                             color: _mutedText,
-                            fontSize: 8.sp,
+                            fontSize: 11.sp,
                           ),
                         ),
                       );
@@ -568,7 +533,7 @@ class _PaidSalaryChart extends StatelessWidget {
                         value.toInt().toString(),
                         style: TextStyle(
                           color: _mutedText,
-                          fontSize: 8.sp,
+                          fontSize: 11.sp,
                         ),
                       );
                     },
@@ -589,7 +554,7 @@ class _PaidSalaryChart extends StatelessWidget {
                           entries[index].chartLabel,
                           style: TextStyle(
                             color: _mutedText,
-                            fontSize: 8.sp,
+                            fontSize: 11.sp,
                           ),
                         ),
                       );

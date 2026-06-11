@@ -3,8 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
+import '../../../core/theme/app_card_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../clients/models/clients_tour_content.dart';
+import '../../clients/widgets/client_account_dialog.dart';
 import '../../clients/widgets/clients_tour_overlay.dart';
 import '../../home/widgets/app_pagination_bar.dart';
 import '../data/sub_agents_repository.dart';
@@ -15,6 +17,10 @@ import 'sub_agent_card.dart';
 import 'sub_agents_filter_dialog.dart';
 
 final Color _mutedText = AppColors.white.withValues(alpha: 0.55);
+
+const double _kHeaderRadius = 16;
+const double _kHeaderIconBox = 30;
+const double _kHeaderIconSize = 15;
 
 class SubAgentsBody extends StatefulWidget {
   const SubAgentsBody({super.key});
@@ -37,6 +43,7 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
   String? _error;
   SubAgentsPage? _page;
   int _currentPage = 1;
+  int _perPage = 24;
   SubAgentsFilters _filters = SubAgentsFilters.empty;
   bool _tourLoading = false;
   bool _showTour = false;
@@ -57,6 +64,7 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
     try {
       final result = await _repository.fetchSubAgents(
         page: page,
+        perPage: _perPage,
         filters: _filters,
       );
       if (!mounted) return;
@@ -82,9 +90,19 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
 
   void _goToPage(int page) {
     if (_page == null) return;
-    final lastPage = _page!.lastPage == 0 ? 1 : _page!.lastPage;
+    final lastPage = resolvePaginationLastPage(
+      lastPage: _page!.lastPage,
+      total: _page!.total,
+      perPage: _perPage,
+    );
     if (page < 1 || page > lastPage || page == _currentPage) return;
     _load(page: page);
+  }
+
+  void _changePerPage(int perPage) {
+    if (perPage == _perPage) return;
+    setState(() => _perPage = perPage);
+    _load(page: 1);
   }
 
   Future<void> _openFilters() async {
@@ -186,7 +204,11 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
 
         final page = _page!;
         final items = page.items;
-        final lastPage = page.lastPage == 0 ? 1 : page.lastPage;
+        final lastPage = resolvePaginationLastPage(
+          lastPage: page.lastPage,
+          total: page.total,
+          perPage: _perPage,
+        );
         final totalCount = page.total == 0 ? items.length : page.total;
 
         return Stack(
@@ -249,9 +271,10 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
                       child: AppPaginationBar(
                         currentPage: _currentPage,
                         lastPage: lastPage,
-                        perPage: page.perPage == 0 ? 20 : page.perPage,
+                        perPage: _perPage,
                         onPrevious: () => _goToPage(_currentPage - 1),
                         onNext: () => _goToPage(_currentPage + 1),
+                        onPerPageChanged: _changePerPage,
                       ),
                     ),
                   ),
@@ -295,57 +318,96 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: AppColors.navy,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
+      decoration: appCardDecoration(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+      ).copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              KeyedSubtree(
-                key: quickStatsKey,
-                child: _SummaryChip(totalCount: totalCount),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_kHeaderRadius),
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 44.h,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.06),
+                      AppColors.white.withValues(alpha: 0.01),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
               ),
-              const Spacer(),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(10.w, 5.h, 10.w, 7.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  KeyedSubtree(
-                    key: filtersKey,
-                    child: _IconBtn(
-                      icon: Icons.tune_rounded,
-                      onTap: onFilterTap,
-                      active: filters.hasActive,
+                  Row(
+                    children: [
+                      KeyedSubtree(
+                        key: quickStatsKey,
+                        child: _SummaryChip(totalCount: totalCount),
+                      ),
+                      const Spacer(),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          KeyedSubtree(
+                            key: filtersKey,
+                            child: _IconBtn(
+                              icon: Icons.tune_rounded,
+                              onTap: onFilterTap,
+                              active: filters.hasActive,
+                            ),
+                          ),
+                          SizedBox(width: 4.w),
+                          _IconBtn(
+                            icon: Icons.help_outline_rounded,
+                            onTap: onTourTap,
+                            active: tourLoading,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  if (filters.hasActive) ...[
+                    SizedBox(height: 8.h),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.white.withValues(alpha: 0.08),
                     ),
-                  ),
-                  SizedBox(width: 6.w),
-                  _IconBtn(
-                    icon: Icons.help_outline_rounded,
-                    onTap: onTourTap,
-                    active: tourLoading,
-                  ),
+                    SizedBox(height: 8.h),
+                    _FilterChip(
+                      label: filters.chipLabel,
+                      onClear: onClearFilters,
+                    ),
+                  ],
                 ],
               ),
-            ],
-          ),
-          if (filters.hasActive) ...[
-            SizedBox(height: 10.h),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.white.withValues(alpha: 0.08),
-            ),
-            SizedBox(height: 10.h),
-            _FilterChip(
-              label: filters.chipLabel,
-              onClear: onClearFilters,
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -361,35 +423,31 @@ class _SummaryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(10.r),
+        color: AppColors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                AppStrings.subAgents,
-                style: TextStyle(
-                  color: AppColors.white.withValues(alpha: 0.55),
-                  fontSize: 10.sp,
-                ),
-              ),
-            ],
+          Text(
+            AppStrings.subAgents,
+            style: TextStyle(
+              color: AppColors.white.withValues(alpha: 0.55),
+              fontSize: 11.sp,
+              height: 1.1,
+            ),
           ),
-          SizedBox(height: 2.h),
+          SizedBox(width: 6.w),
           Text(
             '$totalCount',
             style: TextStyle(
               color: _blueValue,
-              fontSize: 28.sp,
+              fontSize: 15.sp,
               fontWeight: FontWeight.w700,
-              height: 1,
+              height: 1.1,
             ),
           ),
         ],
@@ -412,28 +470,33 @@ class _IconBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeColor = const Color(0xFF38BDF8);
-    final iconColor = active ? activeColor : AppColors.white;
+    final iconColor = active
+        ? activeColor
+        : AppColors.white.withValues(alpha: 0.92);
     final borderColor = active
         ? activeColor.withValues(alpha: 0.45)
         : AppColors.white.withValues(alpha: 0.1);
     final bgColor = active
         ? activeColor.withValues(alpha: 0.12)
-        : AppColors.white.withValues(alpha: 0.1);
+        : AppColors.white.withValues(alpha: 0.04);
 
     return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(8.r),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8.r),
+        splashColor: AppColors.white.withValues(alpha: 0.06),
+        highlightColor: AppColors.white.withValues(alpha: 0.03),
         child: Container(
-          width: 32.w,
-          height: 32.w,
+          width: _kHeaderIconBox,
+          height: _kHeaderIconBox,
           decoration: BoxDecoration(
+            color: bgColor,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: borderColor),
           ),
-          child: Icon(icon, color: iconColor, size: 16.sp),
+          alignment: Alignment.center,
+          child: Icon(icon, color: iconColor, size: _kHeaderIconSize),
         ),
       ),
     );
@@ -449,9 +512,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.06),
+        color: AppColors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
@@ -461,31 +524,31 @@ class _FilterChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.85),
-                fontSize: 11.sp,
+                color: AppColors.white.withValues(alpha: 0.8),
+                fontSize: 10.sp,
               ),
             ),
           ),
           Material(
-            color: AppColors.accentRed.withValues(alpha: 0.12),
+            color: AppColors.accentRed.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6.r),
             child: InkWell(
               onTap: onClear,
               borderRadius: BorderRadius.circular(6.r),
               child: Container(
-                width: 24.w,
-                height: 24.w,
+                width: 22.w,
+                height: 22.w,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6.r),
                   border: Border.all(
-                    color: AppColors.accentRed.withValues(alpha: 0.35),
+                    color: AppColors.accentRed.withValues(alpha: 0.28),
                   ),
                 ),
                 child: Icon(
                   Icons.close_rounded,
-                  color: AppColors.accentRed,
-                  size: 14.sp,
+                  color: AppColors.accentRed.withValues(alpha: 0.9),
+                  size: 12.sp,
                 ),
               ),
             ),
@@ -512,7 +575,13 @@ class _SubAgentGrid extends StatelessWidget {
     for (var i = 0; i < agents.length; i += 2) {
       if (i > 0) rows.add(SizedBox(height: 10.h));
 
-      final firstCard = SubAgentCard(agent: agents[i]);
+      final firstCard = SubAgentCard(
+        agent: agents[i],
+        onTap: () => showClientAccountDialog(
+          context,
+          clientId: agents[i].clientId,
+        ),
+      );
       rows.add(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,7 +593,15 @@ class _SubAgentGrid extends StatelessWidget {
             ),
             if (i + 1 < agents.length) ...[
               SizedBox(width: 10.w),
-              Expanded(child: SubAgentCard(agent: agents[i + 1])),
+              Expanded(
+                child: SubAgentCard(
+                  agent: agents[i + 1],
+                  onTap: () => showClientAccountDialog(
+                    context,
+                    clientId: agents[i + 1].clientId,
+                  ),
+                ),
+              ),
             ] else
               Expanded(child: SizedBox(height: 0, width: 0)),
           ],
