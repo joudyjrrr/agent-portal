@@ -328,9 +328,9 @@ class _ClientsBodyState extends State<ClientsBody> {
             Positioned.fill(
               child: KeyedSubtree(
                 key: _pageKey,
-                child: SingleChildScrollView(
+                child: AdaptivePaginationScrollView(
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-                  child: Column(
+                  content: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       KeyedSubtree(
@@ -396,20 +396,18 @@ class _ClientsBodyState extends State<ClientsBody> {
                         clients: clients,
                         firstCardKey: _clientCardKey,
                       ),
-                      ScrollPaginationFooter(
-                        pagination: KeyedSubtree(
-                          key: _paginationKey,
-                          child: AppPaginationBar(
-                            currentPage: _currentPage,
-                            lastPage: lastPage,
-                            perPage: _perPage,
-                            onPrevious: () => _goToPage(_currentPage - 1),
-                            onNext: () => _goToPage(_currentPage + 1),
-                            onPerPageChanged: _changePerPage,
-                          ),
-                        ),
-                      ),
                     ],
+                  ),
+                  pagination: KeyedSubtree(
+                    key: _paginationKey,
+                    child: AppPaginationBar(
+                      currentPage: _currentPage,
+                      lastPage: lastPage,
+                      perPage: _perPage,
+                      onPrevious: () => _goToPage(_currentPage - 1),
+                      onNext: () => _goToPage(_currentPage + 1),
+                      onPerPageChanged: _changePerPage,
+                    ),
                   ),
                 ),
               ),

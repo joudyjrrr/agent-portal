@@ -23,9 +23,11 @@ class AgentRepository {
 
     if (response.statusCode == 200 &&
         body is Map<String, dynamic> &&
-        body['success'] == true &&
-        body['agent'] is Map<String, dynamic>) {
-      return AgentProfile.fromJson(body['agent'] as Map<String, dynamic>);
+        body['success'] == true) {
+      final agent = _readAgentPayload(body);
+      if (agent != null) {
+        return AgentProfile.fromJson(agent);
+      }
     }
 
     final message = body is Map<String, dynamic>
@@ -33,5 +35,23 @@ class AgentRepository {
         : 'تعذر تحميل بيانات الحساب';
 
     throw AgentException(message);
+  }
+
+  static Map<String, dynamic>? _readAgentPayload(Map<String, dynamic> body) {
+    final rawAgent = body['agent'] ?? body['data'];
+    if (rawAgent is! Map) return null;
+
+    final agent = rawAgent is Map<String, dynamic>
+        ? Map<String, dynamic>.from(rawAgent)
+        : Map<String, dynamic>.from(rawAgent);
+
+    for (final key in ['tradingAccount', 'trading_account']) {
+      if (agent[key] != null) continue;
+      if (body[key] != null) {
+        agent[key] = body[key];
+      }
+    }
+
+    return agent;
   }
 }

@@ -216,3 +216,54 @@ class ScrollPaginationFooter extends StatelessWidget {
     );
   }
 }
+
+/// Pins pagination at the bottom when content is short; keeps it at the end of
+/// the scroll when content fills the page.
+class AdaptivePaginationScrollView extends StatelessWidget {
+  const AdaptivePaginationScrollView({
+    super.key,
+    required this.padding,
+    required this.content,
+    required this.pagination,
+    this.onRefresh,
+  });
+
+  final EdgeInsetsGeometry padding;
+  final Widget content;
+  final Widget pagination;
+  final Future<void> Function()? onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scrollChild = ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              content,
+              ScrollPaginationFooter(pagination: pagination),
+            ],
+          ),
+        );
+
+        final scrollView = SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          child: scrollChild,
+        );
+
+        if (onRefresh == null) return scrollView;
+
+        return RefreshIndicator(
+          color: AppColors.teal,
+          backgroundColor: AppColors.navy,
+          onRefresh: onRefresh!,
+          child: scrollView,
+        );
+      },
+    );
+  }
+}

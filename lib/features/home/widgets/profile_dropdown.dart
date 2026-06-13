@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:simple_icons/simple_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
@@ -312,26 +314,33 @@ class _ProfileHeader extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 6.h),
-              Row(
-                children: [
-                  Icon(
-                    Icons.mail_outline_rounded,
-                    size: 14.sp,
-                    color: AppColors.white.withValues(alpha: 0.45),
-                  ),
-                  SizedBox(width: 5.w),
-                  Expanded(
-                    child: Text(
-                      profile.email,
-                      style: TextStyle(
-                        color: AppColors.white.withValues(alpha: 0.45),
-                        fontSize: 12.sp,
-                        decoration: TextDecoration.none,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.mail_outline_rounded,
+                      size: 14.sp,
+                      color: AppColors.white.withValues(alpha: 0.45),
                     ),
-                  ),
-                ],
+                    SizedBox(width: 5.w),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 190.w),
+                      child: Text(
+                        profile.email,
+                        style: TextStyle(
+                          color: AppColors.white.withValues(alpha: 0.45),
+                          fontSize: 12.sp,
+                          decoration: TextDecoration.none,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               SizedBox(height: 10.h),
               Wrap(
@@ -507,26 +516,6 @@ class _InfoTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                color: valueColor ?? AppColors.white,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.none,
-              ),
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              color: AppColors.white.withValues(alpha: 0.5),
-              fontSize: 12.sp,
-              decoration: TextDecoration.none,
-            ),
-          ),
-          SizedBox(width: 8.w),
           Container(
             width: 32.r,
             height: 32.r,
@@ -538,6 +527,30 @@ class _InfoTile extends StatelessWidget {
               icon,
               size: 16.sp,
               color: AppColors.white.withValues(alpha: 0.45),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Text(
+            label,
+            style: TextStyle(
+              color: AppColors.white.withValues(alpha: 0.5),
+              fontSize: 12.sp,
+              decoration: TextDecoration.none,
+            ),
+          ),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                value,
+                style: TextStyle(
+                  color: valueColor ?? AppColors.white,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.none,
+                ),
+                textDirection: TextDirection.ltr,
+              ),
             ),
           ),
         ],
@@ -554,34 +567,138 @@ class _SocialRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _SocialItem(Icons.link_rounded, profile.otherLinks ?? profile.agencyGroupUrl),
-      _SocialItem(Icons.send_rounded, profile.telegramChannelUrl, color: const Color(0xFF2AABEE)),
-      _SocialItem(Icons.music_note_rounded, profile.tiktokUrl),
-      _SocialItem(Icons.facebook_rounded, profile.facebookUrl, color: const Color(0xFF1877F2)),
-      _SocialItem(Icons.camera_alt_outlined, profile.instagramUrl, color: const Color(0xFFE4405F)),
-      _SocialItem(Icons.play_circle_fill_rounded, profile.youtubeUrl, color: const Color(0xFFFF0000)),
-      _SocialItem(Icons.chat_rounded, profile.whatsapp, color: const Color(0xFF25D366)),
+      _SocialItem(
+        Icons.link_rounded,
+        profile.otherLinks ?? profile.agencyGroupUrl,
+        platform: _SocialPlatform.link,
+      ),
+      _SocialItem(
+        Icons.send_rounded,
+        profile.telegramChannelUrl,
+        color: const Color(0xFF2AABEE),
+        platform: _SocialPlatform.telegram,
+      ),
+      _SocialItem(
+        Icons.music_note_rounded,
+        profile.tiktokUrl,
+        platform: _SocialPlatform.tiktok,
+      ),
+      _SocialItem(
+        Icons.facebook_rounded,
+        profile.facebookUrl,
+        color: const Color(0xFF1877F2),
+        platform: _SocialPlatform.facebook,
+      ),
+      _SocialItem(
+        Icons.camera_alt_outlined,
+        profile.instagramUrl,
+        color: const Color(0xFFE4405F),
+        platform: _SocialPlatform.instagram,
+      ),
+      _SocialItem(
+        Icons.play_circle_fill_rounded,
+        profile.youtubeUrl,
+        color: const Color(0xFFFF0000),
+        platform: _SocialPlatform.youtube,
+      ),
+      _SocialItem(
+        SimpleIcons.whatsapp,
+        profile.whatsapp,
+        color: const Color(0xFF25D366),
+        platform: _SocialPlatform.whatsapp,
+      ),
     ];
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: items.map((item) => _SocialButton(item: item)).toList(),
+      children: items
+          .map((item) => _SocialButton(item: item))
+          .toList(),
     );
   }
 }
 
+enum _SocialPlatform {
+  link,
+  telegram,
+  tiktok,
+  facebook,
+  instagram,
+  youtube,
+  whatsapp,
+}
+
 class _SocialItem {
-  const _SocialItem(this.icon, this.url, {this.color});
+  const _SocialItem(
+    this.icon,
+    this.url, {
+    this.color,
+    this.platform = _SocialPlatform.link,
+  });
 
   final IconData icon;
   final String? url;
   final Color? color;
+  final _SocialPlatform platform;
+}
+
+String? _normalizeSocialUrl(String? raw, _SocialPlatform platform) {
+  if (raw == null) return null;
+
+  var value = raw.trim();
+  if (value.isEmpty) return null;
+
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    return value;
+  }
+
+  switch (platform) {
+    case _SocialPlatform.whatsapp:
+      final digits = value.replaceAll(RegExp(r'\D'), '');
+      return digits.isEmpty ? null : 'https://wa.me/$digits';
+    case _SocialPlatform.telegram:
+      if (value.startsWith('@')) {
+        return 'https://t.me/${value.substring(1)}';
+      }
+      if (value.startsWith('t.me/')) {
+        return 'https://$value';
+      }
+      return 'https://t.me/$value';
+    default:
+      return 'https://$value';
+  }
 }
 
 class _SocialButton extends StatelessWidget {
   const _SocialButton({required this.item});
 
   final _SocialItem item;
+
+  Future<void> _openLink(BuildContext context) async {
+    final normalized = _normalizeSocialUrl(item.url, item.platform);
+    if (normalized == null) return;
+
+    final uri = Uri.tryParse(normalized);
+    if (uri == null) return;
+
+    if (await canLaunchUrl(uri)) {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched) return;
+    }
+
+    await Clipboard.setData(ClipboardData(text: normalized));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppStrings.openMeetingLinkError),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.navy,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -590,21 +707,28 @@ class _SocialButton extends StatelessWidget {
         ? (item.color ?? AppColors.white)
         : AppColors.white.withValues(alpha: 0.2);
 
-    return Container(
-      width: 38.r,
-      height: 38.r,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isActive
-            ? (item.color ?? AppColors.white).withValues(alpha: 0.1)
-            : AppColors.white.withValues(alpha: 0.03),
-        border: Border.all(
-          color: isActive
-              ? (item.color ?? AppColors.white).withValues(alpha: 0.25)
-              : AppColors.white.withValues(alpha: 0.07),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: isActive ? () => _openLink(context) : null,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 38.r,
+          height: 38.r,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isActive
+                ? (item.color ?? AppColors.white).withValues(alpha: 0.1)
+                : AppColors.white.withValues(alpha: 0.03),
+            border: Border.all(
+              color: isActive
+                  ? (item.color ?? AppColors.white).withValues(alpha: 0.25)
+                  : AppColors.white.withValues(alpha: 0.07),
+            ),
+          ),
+          child: Icon(item.icon, color: iconColor, size: 17.sp),
         ),
       ),
-      child: Icon(item.icon, color: iconColor, size: 17.sp),
     );
   }
 }

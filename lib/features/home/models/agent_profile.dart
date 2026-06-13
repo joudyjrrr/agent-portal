@@ -58,28 +58,64 @@ class AgentProfile {
   }
 
   factory AgentProfile.fromJson(Map<String, dynamic> json) {
-    final tradingAccount =
-        json['tradingAccount'] as Map<String, dynamic>? ?? {};
+    final tradingAccount = _readTradingAccount(json);
 
     return AgentProfile(
       agencyName: json['agency_name'] as String? ?? '',
       agentName: json['agent_name'] as String? ?? '',
-      agencyNumber: json['agency_number'] as int? ?? 0,
-      agentRankId: json['agent_rank_id'] as int? ?? 0,
-      dailyPublishingStatus: json['daily_publishing_status'] as int? ?? 0,
+      agencyNumber: _parseInt(json['agency_number']) != 0
+          ? _parseInt(json['agency_number'])
+          : _parseInt(tradingAccount['login']),
+      agentRankId: _parseInt(json['agent_rank_id']),
+      dailyPublishingStatus: _parseInt(json['daily_publishing_status']),
       referralUrl: json['referral_url'] as String? ?? '',
       createdAt: json['created_at'] as String? ?? '',
-      telegramChannelUrl: json['telegram_channel_url'] as String?,
-      whatsapp: json['whatsapp'] as String?,
-      youtubeUrl: json['youtube_url'] as String?,
-      facebookUrl: json['facebook_url'] as String?,
-      instagramUrl: json['instagram_url'] as String?,
-      tiktokUrl: json['tiktok_url'] as String?,
-      otherLinks: json['other_links'] as String?,
-      agencyGroupUrl: json['agency_group_url'] as String?,
-      email: tradingAccount['email'] as String? ?? '',
-      balance: tradingAccount['balance'] as String? ?? '0.00',
+      telegramChannelUrl: _readString(json['telegram_channel_url']),
+      whatsapp: _readString(json['whatsapp']),
+      youtubeUrl: _readString(json['youtube_url']),
+      facebookUrl: _readString(json['facebook_url']),
+      instagramUrl: _readString(json['instagram_url']),
+      tiktokUrl: _readString(json['tiktok_url']),
+      otherLinks: _readString(json['other_links']),
+      agencyGroupUrl: _readString(json['agency_group_url']),
+      email: _readString(tradingAccount['email']) ??
+          _readString(json['email']) ??
+          '',
+      balance: _formatBalance(tradingAccount['balance']),
     );
+  }
+
+  static Map<String, dynamic> _readTradingAccount(Map<String, dynamic> json) {
+    for (final key in ['tradingAccount', 'trading_account']) {
+      final raw = json[key];
+      if (raw is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(raw);
+      }
+      if (raw is Map) {
+        return Map<String, dynamic>.from(raw);
+      }
+    }
+    return const {};
+  }
+
+  static String? _readString(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static String _formatBalance(dynamic value) {
+    if (value == null) return '0.00';
+    if (value is String) return value;
+    if (value is num) return value.toStringAsFixed(2);
+    return '0.00';
   }
 }
 

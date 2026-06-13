@@ -40,10 +40,11 @@ abstract final class AppStrings {
   static String get navHome => _ar ? 'الرئيسية' : 'Home';
   static String get navStages => _ar ? 'المراحل' : 'Stages';
   static String get navSubAgents => _ar ? 'فرعيون' : 'Agents';
-  static String get navReferral => _ar ? 'إحالة' : 'Referral';
+  static String get navReferral => _ar ? 'إحالة وتحويل' : 'Ref. Transfer';
   static String get navFinance => _ar ? 'مالية' : 'Finance';
   static String get navTasks => _ar ? 'المهام' : 'Tasks';
   static String get navBonus => _ar ? 'بونص' : 'Bonus';
+  static String get navMore => _ar ? 'أخرى' : 'More';
   static String get commissions => _ar ? 'العمولات' : 'Commissions';
   static String get stagesPath => _ar ? 'مسار المراحل' : 'Stages Path';
   static String get subAgents => _ar ? 'الوكلاء الفرعيون' : 'Sub-agents';
@@ -399,6 +400,10 @@ abstract final class AppStrings {
 
   static String progressTowards(String rank) =>
       _ar ? 'التقدم نحو $rank' : 'Progress towards $rank';
+
+  static String get rankProgressConditionInfo => _ar
+      ? 'يُعتبر الشرط محققًا عند بلوغ أحد الهدفين: عدد العملاء الموثقين أو عدد العملاء المودعين المتداولين، لتنتقل للمرحلة التالية.'
+      : 'The condition is considered fulfilled upon reaching one of the two goals: the number of verified clients or the number of depositing trading clients, to advance to the next stage.';
 
   static String get stageCompletedMessage => _ar
       ? 'تم تحقيق جميع شروط هذه المرحلة'

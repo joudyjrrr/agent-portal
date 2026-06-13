@@ -240,64 +240,57 @@ class _FinancialOperationsBodyState extends State<FinancialOperationsBody> {
             Positioned.fill(
               child: KeyedSubtree(
                 key: _pageKey,
-                child: RefreshIndicator(
-                  color: AppColors.teal,
-                  backgroundColor: AppColors.navy,
+                child: AdaptivePaginationScrollView(
+                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
                   onRefresh: () => _load(page: _currentPage),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Toolbar(
-                          balance: page.balance,
-                          filters: _filters,
-                          balanceKey: _balanceKey,
-                          headerControlsKey: _headerControlsKey,
-                          tourLoading: _tourLoading,
-                          onTourTap: _startTour,
-                          onDirectionChanged: _onDirectionChanged,
-                          onDateFilterTap: _openDateFilter,
-                          onClearDateFilter: _clearDateFilter,
-                          onClearDirectionFilter: _clearDirectionFilter,
-                        ),
-                        SizedBox(height: 12.h),
-                        if (_loading)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24.h),
-                            child: const Center(
-                              child: CircularProgressIndicator(color: AppColors.teal),
-                            ),
-                          )
-                        else if (items.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: Text(
-                              AppStrings.noFinancialTransactions,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: _mutedText, fontSize: 14.sp),
-                            ),
-                          )
-                        else
-                          _TransactionsGrid(
-                            transactions: items,
-                            firstCardKey: _transactionCardKey,
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Toolbar(
+                        balance: page.balance,
+                        filters: _filters,
+                        balanceKey: _balanceKey,
+                        headerControlsKey: _headerControlsKey,
+                        tourLoading: _tourLoading,
+                        onTourTap: _startTour,
+                        onDirectionChanged: _onDirectionChanged,
+                        onDateFilterTap: _openDateFilter,
+                        onClearDateFilter: _clearDateFilter,
+                        onClearDirectionFilter: _clearDirectionFilter,
+                      ),
+                      SizedBox(height: 12.h),
+                      if (_loading)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24.h),
+                          child: const Center(
+                            child: CircularProgressIndicator(color: AppColors.teal),
                           ),
-                        ScrollPaginationFooter(
-                          pagination: KeyedSubtree(
-                            key: _paginationKey,
-                            child: AppPaginationBar(
-                              currentPage: _currentPage,
-                              lastPage: lastPage,
-                              perPage: _perPage,
-                              onPrevious: () => _goToPage(_currentPage - 1),
-                              onNext: () => _goToPage(_currentPage + 1),
-                              onPerPageChanged: _changePerPage,
-                            ),
+                        )
+                      else if (items.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 48.h),
+                          child: Text(
+                            AppStrings.noFinancialTransactions,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: _mutedText, fontSize: 14.sp),
                           ),
+                        )
+                      else
+                        _TransactionsGrid(
+                          transactions: items,
+                          firstCardKey: _transactionCardKey,
                         ),
-                      ],
+                    ],
+                  ),
+                  pagination: KeyedSubtree(
+                    key: _paginationKey,
+                    child: AppPaginationBar(
+                      currentPage: _currentPage,
+                      lastPage: lastPage,
+                      perPage: _perPage,
+                      onPrevious: () => _goToPage(_currentPage - 1),
+                      onNext: () => _goToPage(_currentPage + 1),
+                      onPerPageChanged: _changePerPage,
                     ),
                   ),
                 ),

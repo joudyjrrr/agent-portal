@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/locale/app_strings.dart';
 import '../../../core/locale/locale_controller.dart';
 import '../../../core/session/app_session.dart';
 import '../../../core/theme/app_card_theme.dart';
@@ -13,6 +14,47 @@ const double _kNavOuterBottom = 8;
 const double _kNavIconSize = 17;
 const double _kHomeIconSize = 20;
 const double _kHomeBoxSize = 34;
+
+BoxDecoration _bottomNavDecoration() {
+  return appCardDecoration(
+    borderRadius: BorderRadius.circular(_kNavRadius),
+  ).copyWith(
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
+        blurRadius: 18,
+        offset: const Offset(0, 2),
+      ),
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.32),
+        blurRadius: 10,
+        offset: const Offset(0, 4),
+      ),
+    ],
+  );
+}
+
+Widget _bottomNavSheen() {
+  return Positioned(
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 34,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.white.withValues(alpha: 0.06),
+            AppColors.white.withValues(alpha: 0.01),
+            Colors.transparent,
+          ],
+        ),
+      ),
+    ),
+  );
+}
 class HomeBottomNavBar extends StatelessWidget {
   const HomeBottomNavBar({
     super.key,
@@ -36,12 +78,14 @@ class HomeBottomNavBar extends StatelessWidget {
           (item) => item.pageIndex == HomePageIndex.dashboard,
           orElse: () => HomeDrawerNav.items.first,
         );
-        final sideItems = navItems
-            .where((item) => item.pageIndex != HomePageIndex.dashboard)
-            .toList();
-        final splitAt = sideItems.length ~/ 2;
-        final leftItems = sideItems.sublist(0, splitAt);
-        final rightItems = sideItems.sublist(splitAt);
+        final layout = HomeDrawerNav.bottomNavLayout(auth);
+        final leftItems = layout.leftItems;
+        final rightItems = layout.rightItems;
+        final moreItems = layout.moreItems;
+        final moreSelected = moreItems.any(
+          (item) => item.pageIndex == selectedIndex,
+        );
+        final showMoreOnRight = rightItems.length < HomeDrawerNav.maxBottomNavSideSlots;
 
         return Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
@@ -53,46 +97,13 @@ class HomeBottomNavBar extends StatelessWidget {
           child: SafeArea(
             top: false,
             child: DecoratedBox(
-              decoration: appCardDecoration(
-                borderRadius: BorderRadius.circular(_kNavRadius),
-              ).copyWith(
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF38BDF8).withValues(alpha: 0.07),
-                    blurRadius: 18,
-                    offset: const Offset(0, 2),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
+              decoration: _bottomNavDecoration(),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(_kNavRadius),
                 child: Stack(
                   clipBehavior: Clip.hardEdge,
                   children: [
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 34,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              AppColors.white.withValues(alpha: 0.06),
-                              AppColors.white.withValues(alpha: 0.01),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    _bottomNavSheen(),
                     Padding(
                       padding:
                           const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 6),
@@ -113,6 +124,16 @@ class HomeBottomNavBar extends StatelessWidget {
                                         enabled: enabled,
                                         onTap: () =>
                                             onItemSelected(item.pageIndex),
+                                      ),
+                                    ),
+                                  if (layout.hasMore && !showMoreOnRight)
+                                    Expanded(
+                                      child: _MoreBottomNavItem(
+                                        isSelected: moreSelected,
+                                        enabled: enabled,
+                                        moreItems: moreItems,
+                                        selectedIndex: selectedIndex,
+                                        onItemSelected: onItemSelected,
                                       ),
                                     ),
                                 ],
@@ -142,6 +163,16 @@ class HomeBottomNavBar extends StatelessWidget {
                                             onItemSelected(item.pageIndex),
                                       ),
                                     ),
+                                  if (layout.hasMore && showMoreOnRight)
+                                    Expanded(
+                                      child: _MoreBottomNavItem(
+                                        isSelected: moreSelected,
+                                        enabled: enabled,
+                                        moreItems: moreItems,
+                                        selectedIndex: selectedIndex,
+                                        onItemSelected: onItemSelected,
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
@@ -156,6 +187,87 @@ class HomeBottomNavBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MoreBottomNavItem extends StatelessWidget {
+  const _MoreBottomNavItem({
+    required this.isSelected,
+    required this.enabled,
+    required this.moreItems,
+    required this.selectedIndex,
+    required this.onItemSelected,
+  });
+
+  final bool isSelected;
+  final bool enabled;
+  final List<HomeDrawerNavItem> moreItems;
+  final int selectedIndex;
+  final ValueChanged<int> onItemSelected;
+
+  void _showMoreMenu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            _kNavOuterH,
+            0,
+            _kNavOuterH,
+            _kNavOuterBottom + 56,
+          ),
+          child: SafeArea(
+            top: false,
+            child: DecoratedBox(
+              decoration: _bottomNavDecoration(),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(_kNavRadius),
+                child: Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    _bottomNavSheen(),
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(4, 6, 4, 6),
+                      child: Row(
+                        children: [
+                          for (final item in moreItems)
+                            Expanded(
+                              child: _BottomNavItem(
+                                icon: item.icon,
+                                label: item.shortTitle,
+                                isSelected: selectedIndex == item.pageIndex,
+                                enabled: enabled,
+                                onTap: () {
+                                  Navigator.pop(sheetContext);
+                                  onItemSelected(item.pageIndex);
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _BottomNavItem(
+      icon: Icons.grid_view_rounded,
+      label: AppStrings.navMore,
+      isSelected: isSelected,
+      enabled: enabled,
+      onTap: () => _showMoreMenu(context),
     );
   }
 }

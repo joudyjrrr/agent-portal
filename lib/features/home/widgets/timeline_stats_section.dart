@@ -152,21 +152,12 @@ class _SectionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Flexible(
-                flex: 0,
-                child: _DateRangeButton(
-                  label: rangeLabel,
-                  onTap: onPickDate,
-                ),
-              ),
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     title,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
+                    textAlign: TextAlign.start,
                     style: const TextStyle(
                       color: AppColors.white,
                       fontSize: 12,
@@ -174,6 +165,11 @@ class _SectionCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              _DateRangeButton(
+                label: rangeLabel,
+                onTap: onPickDate,
               ),
             ],
           ),
@@ -198,14 +194,15 @@ class _DateRangeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          constraints: const BoxConstraints(maxWidth: 168),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppColors.white.withValues(alpha: 0.1)),
           ),
           child: Row(
@@ -214,16 +211,17 @@ class _DateRangeButton extends StatelessWidget {
               Icon(
                 Icons.calendar_month_outlined,
                 color: AppColors.white.withValues(alpha: 0.7),
-                size: 18,
+                size: 15,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.white,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -290,7 +288,7 @@ class _Source0Content extends StatelessWidget {
       children: [
         Text(
           AppStrings.verifiedReferralAccountsTitle,
-          textAlign: TextAlign.center,
+          textAlign: TextAlign.start,
           style: const TextStyle(
             color: AppColors.white,
             fontSize: 15,

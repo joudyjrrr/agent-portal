@@ -343,97 +343,95 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
             Positioned.fill(
               child: KeyedSubtree(
                 key: _pageKey,
-                child: RefreshIndicator(
-                  color: AppColors.teal,
-                  backgroundColor: AppColors.navy,
+                child: AdaptivePaginationScrollView(
+                  padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
                   onRefresh: () => _load(page: _currentPage),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Toolbar(
-                          key: _toolbarKey,
-                          statusFilter: _statusFilter,
-                          dateFilterActive: hasDateFilter,
-                          tourLoading: _tourLoading,
-                          onStatusChanged: _onStatusChanged,
-                          onDateFilterTap: _openDateFilter,
-                          onTourTap: _startTour,
-                        ),
-                        if (hasStatusFilter) ...[
-                          SizedBox(height: 8.h),
-                          _FilterChip(
-                            label: _statusFilterLabel(_statusFilter),
-                            onClear: () =>
-                                _onStatusChanged(PromoBonusStatusFilter.all),
-                          ),
-                        ],
-                        if (hasDateFilter) ...[
-                          SizedBox(height: 8.h),
-                          _FilterChip(
-                            label:
-                                '${DateLabels.rangeLabel(_dateFrom!)} — ${DateLabels.rangeLabel(_dateTo ?? _dateFrom!)}',
-                            onClear: _clearDateFilter,
-                          ),
-                        ],
-                        SizedBox(height: 12.h),
-                        if (_loading)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24.h),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.teal,
-                              ),
-                            ),
-                          )
-                        else if (items.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: Text(
-                              AppStrings.noPromoBonusCycles,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: _mutedText,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          )
-                        else
-                          for (var i = 0; i < items.length; i++) ...[
-                            if (i > 0) SizedBox(height: 12.h),
-                            if (i == 0)
-                              KeyedSubtree(
-                                key: _cycleCardKey,
-                                child: PromoBonusCycleCard(
-                                  cycle: items[i],
-                                  onOpen: () => _openCycle(items[i]),
-                                  onSaveTitle: (title) =>
-                                      _saveCycleTitle(items[i].id, title),
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Toolbar(
+                        key: _toolbarKey,
+                        statusFilter: _statusFilter,
+                        dateFilterActive: hasDateFilter,
+                        tourLoading: _tourLoading,
+                        onStatusChanged: _onStatusChanged,
+                        onDateFilterTap: _openDateFilter,
+                        onTourTap: _startTour,
+                      ),
+                      if (hasStatusFilter || hasDateFilter) ...[
+                        SizedBox(height: 8.h),
+                        Wrap(
+                          spacing: 8.w,
+                          runSpacing: 8.h,
+                          children: [
+                            if (hasStatusFilter)
+                              _FilterChip(
+                                label: _statusFilterLabel(_statusFilter),
+                                onClear: () => _onStatusChanged(
+                                  PromoBonusStatusFilter.all,
                                 ),
-                              )
-                            else
-                              PromoBonusCycleCard(
+                              ),
+                            if (hasDateFilter)
+                              _FilterChip(
+                                label:
+                                    '${DateLabels.rangeLabel(_dateFrom!)} — ${DateLabels.rangeLabel(_dateTo ?? _dateFrom!)}',
+                                onClear: _clearDateFilter,
+                              ),
+                          ],
+                        ),
+                      ],
+                      SizedBox(height: 12.h),
+                      if (_loading)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24.h),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.teal,
+                            ),
+                          ),
+                        )
+                      else if (items.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 48.h),
+                          child: Text(
+                            AppStrings.noPromoBonusCycles,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _mutedText,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                        )
+                      else
+                        for (var i = 0; i < items.length; i++) ...[
+                          if (i > 0) SizedBox(height: 12.h),
+                          if (i == 0)
+                            KeyedSubtree(
+                              key: _cycleCardKey,
+                              child: PromoBonusCycleCard(
                                 cycle: items[i],
                                 onOpen: () => _openCycle(items[i]),
                                 onSaveTitle: (title) =>
                                     _saveCycleTitle(items[i].id, title),
                               ),
-                          ],
-                        ScrollPaginationFooter(
-                          pagination: AppPaginationBar(
-                            currentPage: _currentPage,
-                            lastPage: lastPage,
-                            perPage: _perPage,
-                            onPrevious: () => _goToPage(_currentPage - 1),
-                            onNext: () => _goToPage(_currentPage + 1),
-                            onPerPageChanged: _changePerPage,
-                          ),
-                        ),
-                      ],
-                    ),
+                            )
+                          else
+                            PromoBonusCycleCard(
+                              cycle: items[i],
+                              onOpen: () => _openCycle(items[i]),
+                              onSaveTitle: (title) =>
+                                  _saveCycleTitle(items[i].id, title),
+                            ),
+                        ],
+                    ],
+                  ),
+                  pagination: AppPaginationBar(
+                    currentPage: _currentPage,
+                    lastPage: lastPage,
+                    perPage: _perPage,
+                    onPrevious: () => _goToPage(_currentPage - 1),
+                    onNext: () => _goToPage(_currentPage + 1),
+                    onPerPageChanged: _changePerPage,
                   ),
                 ),
               ),
@@ -644,6 +642,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      constraints: BoxConstraints(maxWidth: 220.w),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: AppColors.white.withValues(alpha: 0.04),
@@ -651,17 +650,22 @@ class _FilterChip extends StatelessWidget {
         border: Border.all(color: AppColors.white.withValues(alpha: 0.08)),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 170.w),
             child: Text(
               label,
               textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.white.withValues(alpha: 0.8),
                 fontSize: 10.sp,
               ),
             ),
           ),
+          SizedBox(width: 6.w),
           Material(
             color: AppColors.accentRed.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(6.r),

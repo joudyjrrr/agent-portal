@@ -658,40 +658,49 @@ class _AgencyRankCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
                             AppStrings.currentRank,
                             style: TextStyle(color: muted, fontSize: 12),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            data.currentRankName,
-                            style: const TextStyle(
-                              color: AppColors.gold,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              data.currentRankName,
+                              style: const TextStyle(
+                                color: AppColors.gold,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
                             AppStrings.nextRank,
                             style: TextStyle(color: muted, fontSize: 12),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            data.nextRankName ?? '—',
-                            style: const TextStyle(
-                              color: AppColors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              data.nextRankName ?? '—',
+                              style: const TextStyle(
+                                color: AppColors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -717,25 +726,7 @@ class _AgencyRankCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                     if (data.progressTitle != null)
-                  Row(
-                    children: [
-                          Expanded(
-                        child: Text(
-                              data.progressTitle!,
-                              style: const TextStyle(
-                            color: AppColors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.info_outline_rounded,
-                        color: muted,
-                        size: 20,
-                      ),
-                    ],
-                  ),
+                      _RankProgressHeader(title: data.progressTitle!),
                     if (data.progressItems.isNotEmpty) ...[
                   const SizedBox(height: 16),
                       for (var i = 0; i < data.progressItems.length; i++) ...[
@@ -769,6 +760,91 @@ class _AgencyRankCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RankProgressHeader extends StatefulWidget {
+  const _RankProgressHeader({required this.title});
+
+  final String title;
+
+  @override
+  State<_RankProgressHeader> createState() => _RankProgressHeaderState();
+}
+
+class _RankProgressHeaderState extends State<_RankProgressHeader> {
+  bool _showInfo = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.white.withValues(alpha: 0.55);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.title,
+                style: const TextStyle(
+                  color: AppColors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => setState(() => _showInfo = !_showInfo),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: AppColors.navy,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.white.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.info_outline_rounded,
+                    color: _showInfo ? AppColors.teal : muted,
+                    size: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (_showInfo) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0B1730),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.white.withValues(alpha: 0.14),
+              ),
+            ),
+            child: Text(
+              AppStrings.rankProgressConditionInfo,
+              textAlign: LocaleController.instance.isArabic
+                  ? TextAlign.right
+                  : TextAlign.left,
+              style: TextStyle(
+                color: AppColors.white.withValues(alpha: 0.82),
+                fontSize: 12,
+                height: 1.55,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

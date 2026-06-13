@@ -3,6 +3,20 @@ import 'package:flutter/material.dart';
 import '../../../core/locale/app_strings.dart';
 import '../../../core/session/auth_check.dart';
 
+class BottomNavLayout {
+  const BottomNavLayout({
+    required this.leftItems,
+    required this.rightItems,
+    required this.moreItems,
+  });
+
+  final List<HomeDrawerNavItem> leftItems;
+  final List<HomeDrawerNavItem> rightItems;
+  final List<HomeDrawerNavItem> moreItems;
+
+  bool get hasMore => moreItems.isNotEmpty;
+}
+
 class HomeDrawerNavItem {
   HomeDrawerNavItem({
     required this.pageIndex,
@@ -113,6 +127,53 @@ abstract final class HomeDrawerNav {
 
   static bool _showPromotionalBonus(AuthCheck auth) =>
       auth.showPromotionalBonus;
+
+  static const int maxBottomNavSideSlots = 3;
+
+  static bool isForcedMoreNavItem(HomeDrawerNavItem item) {
+    return item.pageIndex == HomePageIndex.subAgents ||
+        item.pageIndex == HomePageIndex.promotionalBonus ||
+        item.pageIndex == HomePageIndex.financialOperations;
+  }
+
+  static BottomNavLayout bottomNavLayout(AuthCheck? auth) {
+    final sideItems = visibleItems(auth)
+        .where((item) => item.pageIndex != HomePageIndex.dashboard)
+        .toList();
+
+    final forcedMore =
+        sideItems.where(isForcedMoreNavItem).toList(growable: false);
+    final primary = sideItems
+        .where((item) => !isForcedMoreNavItem(item))
+        .toList(growable: false);
+
+    final needsMoreButton = forcedMore.isNotEmpty ||
+        primary.length > maxBottomNavSideSlots * 2;
+    final maxPrimaryInBar = needsMoreButton
+        ? maxBottomNavSideSlots * 2 - 1
+        : primary.length.clamp(0, maxBottomNavSideSlots * 2);
+
+    final barPrimary = primary.take(maxPrimaryInBar).toList(growable: false);
+    final overflowPrimary = primary.skip(maxPrimaryInBar).toList(growable: false);
+    final moreItems = [...forcedMore, ...overflowPrimary];
+
+    final leftItems = <HomeDrawerNavItem>[];
+    final rightItems = <HomeDrawerNavItem>[];
+    final remaining = List<HomeDrawerNavItem>.from(barPrimary);
+
+    while (leftItems.length < maxBottomNavSideSlots && remaining.isNotEmpty) {
+      leftItems.add(remaining.removeAt(0));
+    }
+    while (rightItems.length < maxBottomNavSideSlots && remaining.isNotEmpty) {
+      rightItems.add(remaining.removeAt(0));
+    }
+
+    return BottomNavLayout(
+      leftItems: leftItems,
+      rightItems: rightItems,
+      moreItems: moreItems,
+    );
+  }
 
   static List<HomeDrawerNavItem> visibleItems(AuthCheck? auth) {
     if (auth == null) {
