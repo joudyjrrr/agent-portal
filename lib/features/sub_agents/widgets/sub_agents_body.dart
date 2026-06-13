@@ -213,72 +213,68 @@ class _SubAgentsBodyState extends State<SubAgentsBody> {
 
         return Stack(
           children: [
-            KeyedSubtree(
-              key: _pageKey,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: RefreshIndicator(
-                      color: AppColors.teal,
-                      backgroundColor: AppColors.navy,
-                      onRefresh: () => _load(page: _currentPage),
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _Toolbar(
-                              totalCount: totalCount,
-                              filters: _filters,
-                              quickStatsKey: _quickStatsKey,
-                              filtersKey: _filtersKey,
-                              tourLoading: _tourLoading,
-                              onFilterTap: _openFilters,
-                              onClearFilters: _clearFilters,
-                              onTourTap: _startTour,
-                            ),
-                            SizedBox(height: 12.h),
-                            if (_loading)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24.h),
-                                child: const Center(
-                                  child: CircularProgressIndicator(color: AppColors.teal),
-                                ),
-                              )
-                            else if (items.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 48.h),
-                                child: Text(
-                                  AppStrings.noSubAgents,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: _mutedText, fontSize: 14.sp),
-                                ),
-                              )
-                            else
-                              _SubAgentGrid(
-                                agents: items,
-                                firstCardKey: _subIBCardKey,
-                              ),
-                          ],
+            Positioned.fill(
+              child: KeyedSubtree(
+                key: _pageKey,
+                child: RefreshIndicator(
+                  color: AppColors.teal,
+                  backgroundColor: AppColors.navy,
+                  onRefresh: () => _load(page: _currentPage),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Toolbar(
+                          totalCount: totalCount,
+                          filters: _filters,
+                          quickStatsKey: _quickStatsKey,
+                          filtersKey: _filtersKey,
+                          tourLoading: _tourLoading,
+                          onFilterTap: _openFilters,
+                          onClearFilters: _clearFilters,
+                          onTourTap: _startTour,
                         ),
-                      ),
+                        SizedBox(height: 12.h),
+                        if (_loading)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(color: AppColors.teal),
+                            ),
+                          )
+                        else if (items.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48.h),
+                            child: Text(
+                              AppStrings.noSubAgents,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: _mutedText, fontSize: 14.sp),
+                            ),
+                          )
+                        else
+                          _SubAgentGrid(
+                            agents: items,
+                            firstCardKey: _subIBCardKey,
+                          ),
+                        ScrollPaginationFooter(
+                          pagination: KeyedSubtree(
+                            key: _paginationKey,
+                            child: AppPaginationBar(
+                              currentPage: _currentPage,
+                              lastPage: lastPage,
+                              perPage: _perPage,
+                              onPrevious: () => _goToPage(_currentPage - 1),
+                              onNext: () => _goToPage(_currentPage + 1),
+                              onPerPageChanged: _changePerPage,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  FixedPaginationFooter(
-                    pagination: KeyedSubtree(
-                      key: _paginationKey,
-                      child: AppPaginationBar(
-                        currentPage: _currentPage,
-                        lastPage: lastPage,
-                        perPage: _perPage,
-                        onPrevious: () => _goToPage(_currentPage - 1),
-                        onNext: () => _goToPage(_currentPage + 1),
-                        onPerPageChanged: _changePerPage,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             if (_showTour && _tourContent != null)

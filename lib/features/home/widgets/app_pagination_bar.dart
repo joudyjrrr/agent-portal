@@ -200,8 +200,8 @@ class _SmallPagerButton extends StatelessWidget {
   }
 }
 
-class FixedPaginationFooter extends StatelessWidget {
-  const FixedPaginationFooter({
+class ScrollPaginationFooter extends StatelessWidget {
+  const ScrollPaginationFooter({
     super.key,
     required this.pagination,
   });
@@ -210,12 +210,9 @@ class FixedPaginationFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 12.h),
-        child: pagination,
-      ),
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(0, 12.h, 0, 8.h),
+      child: pagination,
     );
   }
 }

@@ -37,6 +37,13 @@ abstract final class AppStrings {
       : 'Connection error, please try again';
 
   static String get dashboard => _ar ? 'لوحة التحكم' : 'Dashboard';
+  static String get navHome => _ar ? 'الرئيسية' : 'Home';
+  static String get navStages => _ar ? 'المراحل' : 'Stages';
+  static String get navSubAgents => _ar ? 'فرعيون' : 'Agents';
+  static String get navReferral => _ar ? 'إحالة' : 'Referral';
+  static String get navFinance => _ar ? 'مالية' : 'Finance';
+  static String get navTasks => _ar ? 'المهام' : 'Tasks';
+  static String get navBonus => _ar ? 'بونص' : 'Bonus';
   static String get commissions => _ar ? 'العمولات' : 'Commissions';
   static String get stagesPath => _ar ? 'مسار المراحل' : 'Stages Path';
   static String get subAgents => _ar ? 'الوكلاء الفرعيون' : 'Sub-agents';

@@ -46,6 +46,7 @@ class TasksOffersDialogShell extends StatelessWidget {
     this.closeEnabled = true,
     this.maxWidth,
     this.maxHeight,
+    this.fitContent = false,
     this.footer,
     this.headerTrailing,
     this.embedded = false,
@@ -57,6 +58,7 @@ class TasksOffersDialogShell extends StatelessWidget {
   final bool closeEnabled;
   final double? maxWidth;
   final double? maxHeight;
+  final bool fitContent;
   final Widget? footer;
   final Widget? headerTrailing;
   final bool embedded;
@@ -64,10 +66,12 @@ class TasksOffersDialogShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shell = Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth ?? 420.w,
-        maxHeight: maxHeight ?? 0.82.sh,
-      ),
+      constraints: fitContent
+          ? BoxConstraints(maxWidth: maxWidth ?? 420.w)
+          : BoxConstraints(
+              maxWidth: maxWidth ?? 420.w,
+              maxHeight: maxHeight ?? 0.82.sh,
+            ),
       decoration: appProfileDialogDecoration(
         borderRadius: BorderRadius.circular(20.r),
       ),
@@ -82,7 +86,7 @@ class TasksOffersDialogShell extends StatelessWidget {
             closeEnabled: closeEnabled,
             trailing: headerTrailing,
           ),
-          Flexible(child: body),
+          if (fitContent) body else Flexible(child: body),
           if (footer != null) footer!,
         ],
       ),

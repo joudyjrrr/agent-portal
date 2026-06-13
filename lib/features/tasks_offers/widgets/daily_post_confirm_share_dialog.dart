@@ -94,7 +94,7 @@ class _DailyPostConfirmShareDialogState extends State<DailyPostConfirmShareDialo
           title:
               '${AppStrings.confirmShareTitle} - ${widget.share.displayRequestDate}',
           closeEnabled: !_submitting,
-          maxHeight: null,
+          fitContent: true,
           body: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 14.w, 10.h),
             child: Column(
@@ -139,7 +139,7 @@ class _DailyPostConfirmShareDialogState extends State<DailyPostConfirmShareDialo
                       fontSize: 12.sp,
                     ),
                     filled: true,
-                    fillColor: tasksOffersFieldBg,
+                    fillColor: tasksOffersInputBg,
                     contentPadding: EdgeInsetsDirectional.symmetric(
                       horizontal: 14.w,
                       vertical: 14.h,

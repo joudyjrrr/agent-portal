@@ -323,100 +323,96 @@ class _ReferralTransferBodyState extends State<ReferralTransferBody> {
 
         return Stack(
           children: [
-            KeyedSubtree(
-              key: _pageKey,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: RefreshIndicator(
-                      color: AppColors.teal,
-                      backgroundColor: AppColors.navy,
-                      onRefresh: () => _load(page: _currentPage),
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            KeyedSubtree(
-                              key: _toolbarKey,
-                              child: _Toolbar(
-                                searchController: _searchController,
-                                dateFilterActive: _filters.hasDateFilter,
-                                modalFiltersActive: _filters.hasModalFilters,
-                                showClearSearch: _searchHasText,
-                                tourLoading: _tourLoading,
-                                filtersKey: _filtersKey,
-                                statsButtonKey: _statsButtonKey,
-                                dateFilter: _filters.hasDateFilter
-                                    ? _DateFilterChip(
-                                        from: _filters.from!,
-                                        to: _filters.to!,
-                                        onClear: _clearDateFilter,
-                                      )
-                                    : null,
-                                modalFilter: _filters.hasModalFilters
-                                    ? _ModalFilterChip(
-                                        label: _filters.filterChipLabel,
-                                        onClear: _clearModalFilters,
-                                      )
-                                    : null,
-                                onSearchSubmitted: _submitSearch,
-                                onClearSearch: _clearSearch,
-                                onDateFilterTap: _openDateFilter,
-                                onFilterTap: _openFilters,
-                                onStatsTap: _openStats,
-                                onTourTap: _startTour,
-                                orderDir: _orderDir,
-                                onToggleOrderDir: _toggleOrderDir,
-                              ),
-                            ),
-                            SizedBox(height: 12.h),
-                            KeyedSubtree(
-                              key: _quickStatsKey,
-                              child: _StatsRow(stats: page.stats),
-                            ),
-                            SizedBox(height: 12.h),
-                            if (_loading)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24.h),
-                                child: const Center(
-                                  child: CircularProgressIndicator(color: AppColors.teal),
-                                ),
-                              )
-                            else if (items.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 48.h),
-                                child: Text(
-                                  AppStrings.noTimelineEntries,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: _mutedText, fontSize: 14.sp),
-                                ),
-                              )
-                            else
-                              _TimelineGrid(
-                                items: items,
-                                firstCardKey: _timelineCardKey,
-                              ),
-                          ],
+            Positioned.fill(
+              child: KeyedSubtree(
+                key: _pageKey,
+                child: RefreshIndicator(
+                  color: AppColors.teal,
+                  backgroundColor: AppColors.navy,
+                  onRefresh: () => _load(page: _currentPage),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        KeyedSubtree(
+                          key: _toolbarKey,
+                          child: _Toolbar(
+                            searchController: _searchController,
+                            dateFilterActive: _filters.hasDateFilter,
+                            modalFiltersActive: _filters.hasModalFilters,
+                            showClearSearch: _searchHasText,
+                            tourLoading: _tourLoading,
+                            filtersKey: _filtersKey,
+                            statsButtonKey: _statsButtonKey,
+                            dateFilter: _filters.hasDateFilter
+                                ? _DateFilterChip(
+                                    from: _filters.from!,
+                                    to: _filters.to!,
+                                    onClear: _clearDateFilter,
+                                  )
+                                : null,
+                            modalFilter: _filters.hasModalFilters
+                                ? _ModalFilterChip(
+                                    label: _filters.filterChipLabel,
+                                    onClear: _clearModalFilters,
+                                  )
+                                : null,
+                            onSearchSubmitted: _submitSearch,
+                            onClearSearch: _clearSearch,
+                            onDateFilterTap: _openDateFilter,
+                            onFilterTap: _openFilters,
+                            onStatsTap: _openStats,
+                            onTourTap: _startTour,
+                            orderDir: _orderDir,
+                            onToggleOrderDir: _toggleOrderDir,
+                          ),
                         ),
-                      ),
+                        SizedBox(height: 12.h),
+                        KeyedSubtree(
+                          key: _quickStatsKey,
+                          child: _StatsRow(stats: page.stats),
+                        ),
+                        SizedBox(height: 12.h),
+                        if (_loading)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(color: AppColors.teal),
+                            ),
+                          )
+                        else if (items.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48.h),
+                            child: Text(
+                              AppStrings.noTimelineEntries,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: _mutedText, fontSize: 14.sp),
+                            ),
+                          )
+                        else
+                          _TimelineGrid(
+                            items: items,
+                            firstCardKey: _timelineCardKey,
+                          ),
+                        ScrollPaginationFooter(
+                          pagination: KeyedSubtree(
+                            key: _paginationKey,
+                            child: AppPaginationBar(
+                              currentPage: _currentPage,
+                              lastPage: lastPage,
+                              perPage: _perPage,
+                              onPrevious: () => _goToPage(_currentPage - 1),
+                              onNext: () => _goToPage(_currentPage + 1),
+                              onPerPageChanged: _changePerPage,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  FixedPaginationFooter(
-                    pagination: KeyedSubtree(
-                      key: _paginationKey,
-                      child: AppPaginationBar(
-                        currentPage: _currentPage,
-                        lastPage: lastPage,
-                        perPage: _perPage,
-                        onPrevious: () => _goToPage(_currentPage - 1),
-                        onNext: () => _goToPage(_currentPage + 1),
-                        onPerPageChanged: _changePerPage,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             if (_showTour && _tourContent != null && _showTourStatsModal)

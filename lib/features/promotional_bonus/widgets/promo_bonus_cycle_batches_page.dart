@@ -24,10 +24,14 @@ class PromoBonusCycleBatchesPage extends StatefulWidget {
     super.key,
     required this.cycle,
     this.initialTourContent,
+    this.embedded = false,
+    this.onBack,
   });
 
   final PromoBonusCycle cycle;
   final ClientsTourContent? initialTourContent;
+  final bool embedded;
+  final VoidCallback? onBack;
 
   @override
   State<PromoBonusCycleBatchesPage> createState() =>
@@ -124,119 +128,133 @@ class _PromoBonusCycleBatchesPageState extends State<PromoBonusCycleBatchesPage>
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
+        final pageContent = KeyedSubtree(
+          key: _pageKey,
+          child: RefreshIndicator(
+            color: AppColors.teal,
+            backgroundColor: AppColors.navy,
+            onRefresh: _load,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 24.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.embedded) ...[
+                    _EmbeddedHeader(
+                      title: widget.cycle.title,
+                      onBack: widget.onBack,
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
+                  _HeaderBar(
+                    loading: _loading,
+                    onRefresh: _load,
+                    onAddBatch: _openAddBatch,
+                    showAddBatch: widget.cycle.canAddBatch(
+                      loadedBatchesCount:
+                          _batches.isEmpty ? null : _batches.length,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  if (_loading && _batches.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48.h),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.teal,
+                        ),
+                      ),
+                    )
+                  else if (_error != null && _batches.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48.h),
+                      child: Column(
+                        children: [
+                          Text(
+                            _error!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _mutedText,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                          SizedBox(height: 12.h),
+                          TextButton(
+                            onPressed: _load,
+                            child: Text(AppStrings.retry),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_batches.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 48.h),
+                      child: Text(
+                        AppStrings.noPromoBonusBatches,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: _mutedText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    )
+                  else
+                    for (var i = 0; i < _batches.length; i++) ...[
+                      if (i > 0) SizedBox(height: 12.h),
+                      if (i == 0)
+                        KeyedSubtree(
+                          key: _batchCardKey,
+                          child: PromoBonusBatchCard(
+                            batch: _batches[i],
+                            onChanged: () {
+                              if (!mounted) return;
+                              WidgetsBinding.instance
+                                  .addPostFrameCallback((_) {
+                                if (mounted) _load();
+                              });
+                            },
+                          ),
+                        )
+                      else
+                        PromoBonusBatchCard(
+                          batch: _batches[i],
+                          onChanged: () {
+                            if (!mounted) return;
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) _load();
+                            });
+                          },
+                        ),
+                    ],
+                ],
+              ),
+            ),
+          ),
+        );
+
         return Stack(
           children: [
-            Scaffold(
-              backgroundColor: AppColors.navyDark,
-              appBar: AppBar(
+            if (widget.embedded)
+              pageContent
+            else
+              Scaffold(
                 backgroundColor: AppColors.navyDark,
-                elevation: 0,
-                toolbarHeight: 48.h,
-                foregroundColor: AppColors.white,
-                title: Text(
-                  widget.cycle.title,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              body: KeyedSubtree(
-                key: _pageKey,
-                child: RefreshIndicator(
-                  color: AppColors.teal,
-                  backgroundColor: AppColors.navy,
-                  onRefresh: _load,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding:
-                        EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 24.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _HeaderBar(
-                          loading: _loading,
-                          onRefresh: _load,
-                          onAddBatch: _openAddBatch,
-                        ),
-                        SizedBox(height: 12.h),
-                        if (_loading && _batches.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.teal,
-                              ),
-                            ),
-                          )
-                        else if (_error != null && _batches.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: Column(
-                              children: [
-                                Text(
-                                  _error!,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: _mutedText,
-                                    fontSize: 14.sp,
-                                  ),
-                                ),
-                                SizedBox(height: 12.h),
-                                TextButton(
-                                  onPressed: _load,
-                                  child: Text(AppStrings.retry),
-                                ),
-                              ],
-                            ),
-                          )
-                        else if (_batches.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 48.h),
-                            child: Text(
-                              AppStrings.noPromoBonusBatches,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: _mutedText,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          )
-                        else
-                          for (var i = 0; i < _batches.length; i++) ...[
-                            if (i > 0) SizedBox(height: 12.h),
-                            if (i == 0)
-                              KeyedSubtree(
-                                key: _batchCardKey,
-                                child: PromoBonusBatchCard(
-                                  batch: _batches[i],
-                                  onChanged: () {
-                                    if (!mounted) return;
-                                    WidgetsBinding.instance
-                                        .addPostFrameCallback((_) {
-                                      if (mounted) _load();
-                                    });
-                                  },
-                                ),
-                              )
-                            else
-                              PromoBonusBatchCard(
-                                batch: _batches[i],
-                                onChanged: () {
-                                  if (!mounted) return;
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    if (mounted) _load();
-                                  });
-                                },
-                              ),
-                          ],
-                      ],
+                appBar: AppBar(
+                  backgroundColor: AppColors.navyDark,
+                  elevation: 0,
+                  toolbarHeight: 48.h,
+                  foregroundColor: AppColors.white,
+                  title: Text(
+                    widget.cycle.title,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
+                body: pageContent,
               ),
-            ),
             if (_showTour && _tourContent != null && !_loading)
               ClientsTourOverlay(
                 targets: _tourTargets(),
@@ -250,16 +268,60 @@ class _PromoBonusCycleBatchesPageState extends State<PromoBonusCycleBatchesPage>
   }
 }
 
+class _EmbeddedHeader extends StatelessWidget {
+  const _EmbeddedHeader({
+    required this.title,
+    this.onBack,
+  });
+
+  final String title;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.w),
+          onPressed: onBack,
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.white.withValues(alpha: 0.88),
+            size: 16.sp,
+          ),
+        ),
+        SizedBox(width: 4.w),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.white,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _HeaderBar extends StatelessWidget {
   const _HeaderBar({
     required this.loading,
     required this.onRefresh,
     required this.onAddBatch,
+    this.showAddBatch = true,
   });
 
   final bool loading;
   final VoidCallback onRefresh;
   final VoidCallback onAddBatch;
+  final bool showAddBatch;
 
   @override
   Widget build(BuildContext context) {
@@ -307,30 +369,32 @@ class _HeaderBar extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
               child: Row(
                 children: [
-                  Material(
-                    color: _addBatchBlue,
-                    borderRadius: BorderRadius.circular(8.r),
-                    child: InkWell(
-                      onTap: onAddBatch,
+                  if (showAddBatch) ...[
+                    Material(
+                      color: _addBatchBlue,
                       borderRadius: BorderRadius.circular(8.r),
-                      splashColor: AppColors.white.withValues(alpha: 0.12),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 6.h,
-                        ),
-                        child: Text(
-                          AppStrings.addPromoBonusBatch,
-                          style: TextStyle(
-                            color: AppColors.white,
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w600,
+                      child: InkWell(
+                        onTap: onAddBatch,
+                        borderRadius: BorderRadius.circular(8.r),
+                        splashColor: AppColors.white.withValues(alpha: 0.12),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 6.h,
+                          ),
+                          child: Text(
+                            AppStrings.addPromoBonusBatch,
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 6.w),
+                    SizedBox(width: 6.w),
+                  ],
                   Material(
                     color: Colors.transparent,
                     child: InkWell(

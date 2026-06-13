@@ -221,7 +221,7 @@ class _PublishingSubmitDialogState extends State<PublishingSubmitDialog> {
                       fontSize: 12.sp,
                     ),
                     filled: true,
-                    fillColor: tasksOffersFieldBg,
+                    fillColor: tasksOffersInputBg,
                     contentPadding: EdgeInsetsDirectional.symmetric(
                       horizontal: 14.w,
                       vertical: 14.h,

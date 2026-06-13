@@ -27,12 +27,12 @@ const double _kBarRadius = 16;
 class HomeBar extends StatefulWidget {
   const HomeBar({
     super.key,
-    required this.onMenuTap,
     this.title,
+    this.onHomeTap,
   });
 
-  final VoidCallback onMenuTap;
   final String? title;
+  final VoidCallback? onHomeTap;
 
   @override
   State<HomeBar> createState() => _HomeBarState();
@@ -340,11 +340,6 @@ class _HomeBarState extends State<HomeBar> with SingleTickerProviderStateMixin {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   children: [
-                    _BarIconButton(
-                      icon: Icons.menu_rounded,
-                      onTap: widget.onMenuTap,
-                    ),
-                    const SizedBox(width: 8),
                     if (widget.title == null)
                       Image.asset(
                         AppAssets.inzoLogo,
@@ -353,19 +348,33 @@ class _HomeBarState extends State<HomeBar> with SingleTickerProviderStateMixin {
                       )
                     else
                       Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            widget.title!,
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: AppColors.white.withValues(alpha: 0.95),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.2,
+                        child: Row(
+                          children: [
+                            if (widget.onHomeTap != null) ...[
+                              _BarIconButton(
+                                icon: Icons.home_rounded,
+                                onTap: widget.onHomeTap!,
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  widget.title!,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: AppColors.white
+                                        .withValues(alpha: 0.95),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     if (widget.title == null) const Spacer(),

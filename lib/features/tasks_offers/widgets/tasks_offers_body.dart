@@ -313,7 +313,7 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
     for (final task in _tasks) {
       final tourKey = task.tourCardKey;
       if (tourKey == null || content[tourKey] == null) continue;
-      final mapKey = '${task.id ?? task.name}-$tourKey';
+      final mapKey = _taskCardMapKey(task, tourKey);
       targets.add(
         ClientsTourTarget(
           id: tourKey,
@@ -353,7 +353,7 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
           targets.add(
             ClientsTourTarget(
               id: 'dailyPosts',
-              key: _taskCardKey('dailyPosts-${task.id ?? task.name}'),
+              key: _taskCardKey(_taskCardMapKey(task, 'dailyPosts')),
               padding: 8,
             ),
           );
@@ -364,7 +364,7 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
           targets.add(
             ClientsTourTarget(
               id: 'weeklyAnalysis',
-              key: _taskCardKey('weeklyAnalysis-${task.id ?? task.name}'),
+              key: _taskCardKey(_taskCardMapKey(task, 'weeklyAnalysis')),
               padding: 8,
             ),
           );
@@ -390,7 +390,7 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
         targets.add(
           ClientsTourTarget(
             id: 'dailyPosts',
-            key: _taskCardKey('dailyPosts-${task.id ?? task.name}'),
+            key: _taskCardKey(_taskCardMapKey(task, 'dailyPosts')),
             padding: 8,
           ),
         );
@@ -399,7 +399,7 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
         targets.add(
           ClientsTourTarget(
             id: 'weeklyAnalysis',
-            key: _taskCardKey('weeklyAnalysis-${task.id ?? task.name}'),
+            key: _taskCardKey(_taskCardMapKey(task, 'weeklyAnalysis')),
             padding: 8,
           ),
         );
@@ -411,6 +411,14 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
 
   GlobalKey _taskCardKey(String mapKey) {
     return _taskCardKeys.putIfAbsent(mapKey, GlobalKey.new);
+  }
+
+  String _taskCardMapKey(PublishingTask task, String tourKey) {
+    return switch (tourKey) {
+      'dailyPosts' => 'dailyPosts-${task.id ?? task.name}',
+      'weeklyAnalysis' => 'weeklyAnalysis-${task.id ?? task.name}',
+      _ => '${task.id ?? task.name}-$tourKey',
+    };
   }
 
   void _onTourStepChanged(String stepId) {
@@ -458,13 +466,8 @@ class _TasksOffersBodyState extends State<TasksOffersBody> {
     final tourKey = task.tourCardKey;
     if (tourKey == null) return card;
 
-    final mapKey = switch (tourKey) {
-      'dailyPosts' => 'dailyPosts-${task.id ?? task.name}',
-      'weeklyAnalysis' => 'weeklyAnalysis-${task.id ?? task.name}',
-      _ => '${task.id ?? task.name}-$tourKey',
-    };
     return KeyedSubtree(
-      key: _taskCardKey(mapKey),
+      key: _taskCardKey(_taskCardMapKey(task, tourKey)),
       child: card,
     );
   }

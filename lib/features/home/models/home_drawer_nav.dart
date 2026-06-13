@@ -17,6 +17,7 @@ class HomeDrawerNavItem {
   final bool Function(AuthCheck auth) isVisible;
 
   String get title => localizedTitle();
+  String get shortTitle => HomeDrawerNav.shortTitleFor(pageIndex);
 }
 
 abstract final class HomePageIndex {
@@ -35,7 +36,7 @@ abstract final class HomeDrawerNav {
   static final items = <HomeDrawerNavItem>[
     HomeDrawerNavItem(
       pageIndex: HomePageIndex.dashboard,
-      icon: Icons.grid_view_rounded,
+      icon: Icons.home_rounded,
       localizedTitle: () => AppStrings.dashboard,
       isVisible: _alwaysVisible,
     ),
@@ -88,6 +89,21 @@ abstract final class HomeDrawerNav {
       isVisible: _showPromotionalBonus,
     ),
   ];
+
+  static String shortTitleFor(int pageIndex) {
+    return switch (pageIndex) {
+      HomePageIndex.dashboard => AppStrings.navHome,
+      HomePageIndex.clients => AppStrings.clients,
+      HomePageIndex.commissions => AppStrings.commissions,
+      HomePageIndex.stagesPath => AppStrings.navStages,
+      HomePageIndex.subAgents => AppStrings.navSubAgents,
+      HomePageIndex.referralTransfer => AppStrings.navReferral,
+      HomePageIndex.financialOperations => AppStrings.navFinance,
+      HomePageIndex.tasksOffers => AppStrings.navTasks,
+      HomePageIndex.promotionalBonus => AppStrings.navBonus,
+      _ => AppStrings.dashboard,
+    };
+  }
 
   static bool _alwaysVisible(AuthCheck auth) => true;
 

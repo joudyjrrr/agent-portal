@@ -53,6 +53,8 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
   String? _error;
   PromoBonusCyclesPage? _page;
   ClientsTourContent? _tourContent;
+  PromoBonusCycle? _openedCycle;
+  ClientsTourContent? _batchesTourContent;
   int _currentPage = 1;
   int _perPage = 24;
   PromoBonusStatusFilter _statusFilter = PromoBonusStatusFilter.all;
@@ -176,11 +178,17 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
   }
 
   void _openCycle(PromoBonusCycle cycle) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PromoBonusCycleBatchesPage(cycle: cycle),
-      ),
-    );
+    setState(() {
+      _openedCycle = cycle;
+      _batchesTourContent = null;
+    });
+  }
+
+  void _closeCycle() {
+    setState(() {
+      _openedCycle = null;
+      _batchesTourContent = null;
+    });
   }
 
   Future<void> _startTour() async {
@@ -232,15 +240,11 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
     }
 
     final content = _tourContent;
-    setState(() => _showTour = false);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PromoBonusCycleBatchesPage(
-          cycle: items.first,
-          initialTourContent: content,
-        ),
-      ),
-    );
+    setState(() {
+      _showTour = false;
+      _openedCycle = items.first;
+      _batchesTourContent = content;
+    });
   }
 
   List<PromoBonusCycle> _filteredCycles(List<PromoBonusCycle> cycles) {
@@ -285,6 +289,16 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
     return ListenableBuilder(
       listenable: LocaleController.instance,
       builder: (context, _) {
+        final openedCycle = _openedCycle;
+        if (openedCycle != null) {
+          return PromoBonusCycleBatchesPage(
+            cycle: openedCycle,
+            initialTourContent: _batchesTourContent,
+            embedded: true,
+            onBack: _closeCycle,
+          );
+        }
+
         if (_loading && _page == null) {
           return const Center(
             child: CircularProgressIndicator(color: AppColors.teal),
@@ -326,107 +340,103 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
 
         return Stack(
           children: [
-            Column(
-              children: [
-                Expanded(
-                  child: KeyedSubtree(
-                    key: _pageKey,
-                    child: RefreshIndicator(
-                      color: AppColors.teal,
-                      backgroundColor: AppColors.navy,
-                      onRefresh: () => _load(page: _currentPage),
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding:
-                            EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _Toolbar(
-                              key: _toolbarKey,
-                              statusFilter: _statusFilter,
-                              dateFilterActive: hasDateFilter,
-                              tourLoading: _tourLoading,
-                              onStatusChanged: _onStatusChanged,
-                              onDateFilterTap: _openDateFilter,
-                              onTourTap: _startTour,
+            Positioned.fill(
+              child: KeyedSubtree(
+                key: _pageKey,
+                child: RefreshIndicator(
+                  color: AppColors.teal,
+                  backgroundColor: AppColors.navy,
+                  onRefresh: () => _load(page: _currentPage),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(16.w, 0, 16.w, 8.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Toolbar(
+                          key: _toolbarKey,
+                          statusFilter: _statusFilter,
+                          dateFilterActive: hasDateFilter,
+                          tourLoading: _tourLoading,
+                          onStatusChanged: _onStatusChanged,
+                          onDateFilterTap: _openDateFilter,
+                          onTourTap: _startTour,
+                        ),
+                        if (hasStatusFilter) ...[
+                          SizedBox(height: 8.h),
+                          _FilterChip(
+                            label: _statusFilterLabel(_statusFilter),
+                            onClear: () =>
+                                _onStatusChanged(PromoBonusStatusFilter.all),
+                          ),
+                        ],
+                        if (hasDateFilter) ...[
+                          SizedBox(height: 8.h),
+                          _FilterChip(
+                            label:
+                                '${DateLabels.rangeLabel(_dateFrom!)} — ${DateLabels.rangeLabel(_dateTo ?? _dateFrom!)}',
+                            onClear: _clearDateFilter,
+                          ),
+                        ],
+                        SizedBox(height: 12.h),
+                        if (_loading)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.teal,
+                              ),
                             ),
-                            if (hasStatusFilter) ...[
-                              SizedBox(height: 8.h),
-                              _FilterChip(
-                                label: _statusFilterLabel(_statusFilter),
-                                onClear: () =>
-                                    _onStatusChanged(PromoBonusStatusFilter.all),
+                          )
+                        else if (items.isEmpty)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48.h),
+                            child: Text(
+                              AppStrings.noPromoBonusCycles,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: _mutedText,
+                                fontSize: 14.sp,
                               ),
-                            ],
-                            if (hasDateFilter) ...[
-                              SizedBox(height: 8.h),
-                              _FilterChip(
-                                label:
-                                    '${DateLabels.rangeLabel(_dateFrom!)} — ${DateLabels.rangeLabel(_dateTo ?? _dateFrom!)}',
-                                onClear: _clearDateFilter,
-                              ),
-                            ],
-                            SizedBox(height: 12.h),
-                            if (_loading)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24.h),
-                                child: const Center(
-                                  child: CircularProgressIndicator(
-                                    color: AppColors.teal,
-                                  ),
-                                ),
-                              )
-                            else if (items.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.symmetric(vertical: 48.h),
-                                child: Text(
-                                  AppStrings.noPromoBonusCycles,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: _mutedText,
-                                    fontSize: 14.sp,
-                                  ),
+                            ),
+                          )
+                        else
+                          for (var i = 0; i < items.length; i++) ...[
+                            if (i > 0) SizedBox(height: 12.h),
+                            if (i == 0)
+                              KeyedSubtree(
+                                key: _cycleCardKey,
+                                child: PromoBonusCycleCard(
+                                  cycle: items[i],
+                                  onOpen: () => _openCycle(items[i]),
+                                  onSaveTitle: (title) =>
+                                      _saveCycleTitle(items[i].id, title),
                                 ),
                               )
                             else
-                              for (var i = 0; i < items.length; i++) ...[
-                                if (i > 0) SizedBox(height: 12.h),
-                                if (i == 0)
-                                  KeyedSubtree(
-                                    key: _cycleCardKey,
-                                    child: PromoBonusCycleCard(
-                                      cycle: items[i],
-                                      onOpen: () => _openCycle(items[i]),
-                                      onSaveTitle: (title) =>
-                                          _saveCycleTitle(items[i].id, title),
-                                    ),
-                                  )
-                                else
-                                  PromoBonusCycleCard(
-                                    cycle: items[i],
-                                    onOpen: () => _openCycle(items[i]),
-                                    onSaveTitle: (title) =>
-                                        _saveCycleTitle(items[i].id, title),
-                                  ),
-                              ],
+                              PromoBonusCycleCard(
+                                cycle: items[i],
+                                onOpen: () => _openCycle(items[i]),
+                                onSaveTitle: (title) =>
+                                    _saveCycleTitle(items[i].id, title),
+                              ),
                           ],
+                        ScrollPaginationFooter(
+                          pagination: AppPaginationBar(
+                            currentPage: _currentPage,
+                            lastPage: lastPage,
+                            perPage: _perPage,
+                            onPrevious: () => _goToPage(_currentPage - 1),
+                            onNext: () => _goToPage(_currentPage + 1),
+                            onPerPageChanged: _changePerPage,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
-                FixedPaginationFooter(
-                  pagination: AppPaginationBar(
-                    currentPage: _currentPage,
-                    lastPage: lastPage,
-                    perPage: _perPage,
-                    onPrevious: () => _goToPage(_currentPage - 1),
-                    onNext: () => _goToPage(_currentPage + 1),
-                    onPerPageChanged: _changePerPage,
-                  ),
-                ),
-              ],
+              ),
             ),
             if (_showTour && _tourContent != null)
               ClientsTourOverlay(

@@ -325,97 +325,93 @@ class _ClientsBodyState extends State<ClientsBody> {
 
         return Stack(
           children: [
-            KeyedSubtree(
-              key: _pageKey,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          KeyedSubtree(
-                            key: _toolbarKey,
-                            child: _ClientsHeaderPanel(
-                              quickStatsKey: _quickStatsKey,
-                              filtersActive: _filters.hasActive,
-                              filterChipLabel: _filterChipLabel(_filters),
-                              onClearFilter: _clearFilter,
-                              toolbar: _Toolbar(
-                                sortField: _sortField,
-                                orderDir: _orderDir,
-                                sortLabel: _sortLabel,
-                                filtersActive: _filters.hasActive,
-                                tourLoading: _tourLoading,
-                                statsButtonKey: _statsButtonKey,
-                                onSortChanged: _onSortChanged,
-                                onToggleOrder: _toggleOrderDir,
-                                onStatsTap: _openStats,
-                                onFilterTap: _openFilters,
-                                onTourTap: _startTour,
-                              ),
-                              stats: IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      child: _SummaryCard(
-                                        title: AppStrings.clients,
-                                        value: '${stats.totalClients}',
-                                        subtitle: AppStrings.clientsSummary(
-                                          stats.kycClients,
-                                          stats.nonKycClients,
-                                        ),
-                                        gradientColors: const [
-                                          Color(0xFFD8B4FE),
-                                          Color(0xFF9333EA),
-                                        ],
-                                      ),
+            Positioned.fill(
+              child: KeyedSubtree(
+                key: _pageKey,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      KeyedSubtree(
+                        key: _toolbarKey,
+                        child: _ClientsHeaderPanel(
+                          quickStatsKey: _quickStatsKey,
+                          filtersActive: _filters.hasActive,
+                          filterChipLabel: _filterChipLabel(_filters),
+                          onClearFilter: _clearFilter,
+                          toolbar: _Toolbar(
+                            sortField: _sortField,
+                            orderDir: _orderDir,
+                            sortLabel: _sortLabel,
+                            filtersActive: _filters.hasActive,
+                            tourLoading: _tourLoading,
+                            statsButtonKey: _statsButtonKey,
+                            onSortChanged: _onSortChanged,
+                            onToggleOrder: _toggleOrderDir,
+                            onStatsTap: _openStats,
+                            onFilterTap: _openFilters,
+                            onTourTap: _startTour,
+                          ),
+                          stats: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _SummaryCard(
+                                    title: AppStrings.clients,
+                                    value: '${stats.totalClients}',
+                                    subtitle: AppStrings.clientsSummary(
+                                      stats.kycClients,
+                                      stats.nonKycClients,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: _SummaryCard(
-                                        title: AppStrings.numberOfAccounts,
-                                        value: '${stats.totalAccounts}',
-                                        subtitle: AppStrings.accountsSummary(
-                                          stats.activeAccounts,
-                                          stats.inactiveAccounts,
-                                        ),
-                                        gradientColors: const [
-                                          Color(0xFF67E8F9),
-                                          Color(0xFF2563EB),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                    gradientColors: const [
+                                      Color(0xFFD8B4FE),
+                                      Color(0xFF9333EA),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _SummaryCard(
+                                    title: AppStrings.numberOfAccounts,
+                                    value: '${stats.totalAccounts}',
+                                    subtitle: AppStrings.accountsSummary(
+                                      stats.activeAccounts,
+                                      stats.inactiveAccounts,
+                                    ),
+                                    gradientColors: const [
+                                      Color(0xFF67E8F9),
+                                      Color(0xFF2563EB),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          _ClientGrid(
-                            clients: clients,
-                            firstCardKey: _clientCardKey,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _ClientGrid(
+                        clients: clients,
+                        firstCardKey: _clientCardKey,
+                      ),
+                      ScrollPaginationFooter(
+                        pagination: KeyedSubtree(
+                          key: _paginationKey,
+                          child: AppPaginationBar(
+                            currentPage: _currentPage,
+                            lastPage: lastPage,
+                            perPage: _perPage,
+                            onPrevious: () => _goToPage(_currentPage - 1),
+                            onNext: () => _goToPage(_currentPage + 1),
+                            onPerPageChanged: _changePerPage,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  FixedPaginationFooter(
-                    pagination: KeyedSubtree(
-                      key: _paginationKey,
-                      child: AppPaginationBar(
-                        currentPage: _currentPage,
-                        lastPage: lastPage,
-                        perPage: _perPage,
-                        onPrevious: () => _goToPage(_currentPage - 1),
-                        onNext: () => _goToPage(_currentPage + 1),
-                        onPerPageChanged: _changePerPage,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             if (_showTour && _tourContent != null)

@@ -14,10 +14,10 @@ import '../stages_path/widgets/stages_path_body.dart';
 import '../tasks_offers/widgets/tasks_offers_body.dart';
 import 'data/general_tour_controller.dart';
 import 'models/home_drawer_nav.dart';
-import 'widgets/app_drawer.dart';
 import 'widgets/dashboard_body.dart';
 import 'widgets/general_tour_overlay.dart';
 import 'widgets/home_bar.dart';
+import 'widgets/home_bottom_nav.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -28,7 +28,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
-  final _dashboardDrawerKey = GlobalKey();
   final _generalTourController = GeneralTourController.instance;
   OverlayEntry? _generalTourOverlay;
 
@@ -104,11 +103,9 @@ class _HomePageState extends State<HomePage> {
     _generalTourOverlay = null;
   }
 
-  Widget _bodyForIndex(int index, BuildContext scaffoldContext) {
+  Widget _bodyForIndex(int index) {
     return switch (index) {
-      0 => DashboardBody(
-          onCloseDrawer: () => Navigator.of(scaffoldContext).maybePop(),
-        ),
+      0 => const DashboardBody(),
       1 => const ClientsBody(),
       2 => const CommissionsBody(),
       3 => const StagesPathBody(),
@@ -142,30 +139,29 @@ class _HomePageState extends State<HomePage> {
       builder: (context, _) {
         return Scaffold(
           backgroundColor: AppColors.navyDark,
-          drawer: AppDrawer(
-            key: ValueKey(LocaleController.instance.locale.languageCode),
-            selectedIndex: _selectedIndex,
-            dashboardItemKey: _dashboardDrawerKey,
-            onItemSelected: (index) {
-              if (_generalTourController.active) return;
-              setState(() => _selectedIndex = index);
-            },
-          ),
-          body: Builder(
-            builder: (context) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HomeBar(
-                    title: _selectedIndex == 0
-                        ? null
-                        : _titleForIndex(_selectedIndex),
-                    onMenuTap: () => Scaffold.of(context).openDrawer(),
-                  ),
-                  Expanded(child: _bodyForIndex(_selectedIndex, context)),
-                ],
-              );
-            },
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HomeBar(
+                title: _selectedIndex == 0
+                    ? null
+                    : _titleForIndex(_selectedIndex),
+                onHomeTap: _selectedIndex == 0
+                    ? null
+                    : () => setState(
+                          () => _selectedIndex = HomePageIndex.dashboard,
+                        ),
+              ),
+              Expanded(child: _bodyForIndex(_selectedIndex)),
+              HomeBottomNavBar(
+                selectedIndex: _selectedIndex,
+                enabled: !_generalTourController.active,
+                onItemSelected: (index) {
+                  if (_generalTourController.active) return;
+                  setState(() => _selectedIndex = index);
+                },
+              ),
+            ],
           ),
         );
       },

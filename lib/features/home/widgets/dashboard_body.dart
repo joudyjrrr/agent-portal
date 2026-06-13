@@ -25,12 +25,7 @@ const Color _gold = Color(0xFFD4AF37);
 enum _DashboardTourMode { none, normal, exclusive }
 
 class DashboardBody extends StatefulWidget {
-  const DashboardBody({
-    super.key,
-    this.onCloseDrawer,
-  });
-
-  final VoidCallback? onCloseDrawer;
+  const DashboardBody({super.key});
 
   @override
   State<DashboardBody> createState() => _DashboardBodyState();
@@ -122,9 +117,9 @@ class _DashboardBodyState extends State<DashboardBody> {
     final order = switch (_tourMode) {
       _DashboardTourMode.exclusive => const [
           'sidebarDashboard',
+          'agentRankCard',
           'salaryCard',
           'lotBonus',
-          'agentRankCard',
           'customersAccounts',
           'charts',
         ],
@@ -168,14 +163,9 @@ class _DashboardBodyState extends State<DashboardBody> {
     return targets;
   }
 
-  void _onTourStepChanged(String stepId) {
-    widget.onCloseDrawer?.call();
-  }
-
   void _closeTourOverlay() {
     _tourOverlay?.remove();
     _tourOverlay = null;
-    widget.onCloseDrawer?.call();
   }
 
   Future<void> _startTour() async {
@@ -199,15 +189,12 @@ class _DashboardBodyState extends State<DashboardBody> {
       final targets = _tourTargets(content);
       if (targets.isEmpty) return;
 
-      widget.onCloseDrawer?.call();
-
       _tourOverlay?.remove();
       _tourOverlay = OverlayEntry(
         builder: (context) => ClientsTourOverlay(
           targets: targets,
           content: content,
           onClose: _closeTourOverlay,
-          onStepChanged: _onTourStepChanged,
         ),
       );
       Overlay.of(context).insert(_tourOverlay!);
@@ -291,7 +278,18 @@ class _DashboardBodyState extends State<DashboardBody> {
                     ),
                     const SizedBox(height: 10),
                   ],
+                  KeyedSubtree(
+                    key: _agentRankCardKey,
+                    child: _AgencyRankCard(
+                      data: rankCard,
+                      showExclusiveConversionCta: _showExclusiveConversionCta,
+                      exclusiveConversionKey: _exclusiveConversionKey,
+                      onExclusiveConversionTap: () =>
+                          showChangeToExclusiveDialog(context),
+                    ),
+                  ),
                   if (_showSalaryPerformanceSection) ...[
+                    const SizedBox(height: 10),
                     KeyedSubtree(
                       key: _salaryCardKey,
                       child: _grid(
@@ -395,18 +393,7 @@ class _DashboardBodyState extends State<DashboardBody> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 10),
                   ],
-                  KeyedSubtree(
-                    key: _agentRankCardKey,
-                    child: _AgencyRankCard(
-                      data: rankCard,
-                      showExclusiveConversionCta: _showExclusiveConversionCta,
-                      exclusiveConversionKey: _exclusiveConversionKey,
-                      onExclusiveConversionTap: () =>
-                          showChangeToExclusiveDialog(context),
-                    ),
-                  ),
                   const SizedBox(height: 10),
                   KeyedSubtree(
                     key: _customersAccountsKey,

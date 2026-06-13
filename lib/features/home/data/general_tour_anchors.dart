@@ -4,4 +4,5 @@ import 'package:flutter/material.dart';
 abstract final class GeneralTourAnchors {
   static final headerHelp = GlobalKey();
   static final pageTourHelp = GlobalKey();
+  static final bottomNavDashboard = GlobalKey();
 }

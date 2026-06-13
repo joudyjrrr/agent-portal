@@ -28,6 +28,8 @@ enum PromoBonusCycleStatus {
 }
 
 class PromoBonusCycle {
+  static const int maxBatchesPerCycle = 8;
+
   const PromoBonusCycle({
     required this.id,
     required this.title,
@@ -50,6 +52,12 @@ class PromoBonusCycle {
 
   PromoBonusCycleStatus get cycleStatus =>
       PromoBonusCycleStatus.fromValue(status);
+
+  bool canAddBatch({int? loadedBatchesCount}) {
+    if (!cycleStatus.isActive) return false;
+    final count = loadedBatchesCount ?? batchesCount;
+    return count < maxBatchesPerCycle;
+  }
 
   String get displayDate {
     final local = createdAt.toLocal();
