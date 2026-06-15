@@ -11,6 +11,8 @@ class PromoBonusRepository {
     int page = 1,
     int perPage = 24,
     int? status,
+    DateTime? from,
+    DateTime? to,
   }) async {
     final params = <String, String>{
       'page': '$page',
@@ -18,6 +20,12 @@ class PromoBonusRepository {
     };
     if (status != null) {
       params['status'] = '$status';
+    }
+    if (from != null) {
+      params['from'] = _formatFrom(from);
+    }
+    if (to != null) {
+      params['to'] = _formatTo(to);
     }
     final query = Uri(queryParameters: params).query;
 
@@ -46,6 +54,20 @@ class PromoBonusRepository {
         : 'تعذر تحميل البونص الترويجي';
 
     throw PromoBonusException(message);
+  }
+
+  String _formatFrom(DateTime date) {
+    return '${_datePart(date)} 00:00:00';
+  }
+
+  String _formatTo(DateTime date) {
+    return '${_datePart(date)} 23:59:59';
+  }
+
+  String _datePart(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
   }
 
   Future<PromoBonusCycle?> editCycle({

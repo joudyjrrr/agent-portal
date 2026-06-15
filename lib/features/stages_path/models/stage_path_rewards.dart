@@ -1,14 +1,16 @@
+import 'package:flutter/material.dart';
+
 import '../../../core/locale/locale_controller.dart';
 
 class StagePathRewardItem {
   const StagePathRewardItem({
-    required this.emoji,
+    required this.icon,
     required this.labelAr,
     required this.labelEn,
     this.cashValue,
   });
 
-  final String emoji;
+  final IconData icon;
   final String labelAr;
   final String labelEn;
   /// Numeric cash amount without currency symbol, e.g. `200`, `1,000`.
@@ -45,7 +47,7 @@ class StagePathTierRewards {
 
   String? get compactBadgeLabel {
     if (items.isEmpty) return null;
-    if (items.length == 1) return '${items.first.emoji} ${items.first.label}';
+    if (items.length == 1) return items.first.label;
     return LocaleController.instance.isArabic
         ? '${items.length} مكافآت'
         : '${items.length} rewards';
@@ -54,79 +56,79 @@ class StagePathTierRewards {
 
 abstract final class StagePathRewardsCatalog {
   static const _cash200 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '200\$ كاش',
     labelEn: '\$200 cash',
     cashValue: '200',
   );
   static const _cash500 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '500\$ كاش',
     labelEn: '\$500 cash',
     cashValue: '500',
   );
   static const _cash1000 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '1,000\$ كاش',
     labelEn: '\$1,000 cash',
     cashValue: '1,000',
   );
   static const _cash1500 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '1,500\$ كاش',
     labelEn: '\$1,500 cash',
     cashValue: '1,500',
   );
   static const _cash3000 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '3,000\$ كاش',
     labelEn: '\$3,000 cash',
     cashValue: '3,000',
   );
   static const _cash6000 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '6,000\$ كاش',
     labelEn: '\$6,000 cash',
     cashValue: '6,000',
   );
   static const _cash10000 = StagePathRewardItem(
-    emoji: '💵',
+    icon: Icons.payments_outlined,
     labelAr: '10,000\$ كاش',
     labelEn: '\$10,000 cash',
     cashValue: '10,000',
   );
   static const _privateTrip = StagePathRewardItem(
-    emoji: '✈️',
+    icon: Icons.flight_rounded,
     labelAr: 'رحلة خاصة',
     labelEn: 'Private trip',
   );
   static const _car = StagePathRewardItem(
-    emoji: '🚗',
+    icon: Icons.directions_car_outlined,
     labelAr: 'سيارة',
     labelEn: 'Car',
   );
   static const _cadillac = StagePathRewardItem(
-    emoji: '🚘',
+    icon: Icons.directions_car_filled_outlined,
     labelAr: 'سيارة كاديلاك',
     labelEn: 'Cadillac',
   );
   static const _macbook = StagePathRewardItem(
-    emoji: '💻',
+    icon: Icons.laptop_mac_rounded,
     labelAr: 'ماك بوك',
     labelEn: 'MacBook',
   );
   static const _iphone = StagePathRewardItem(
-    emoji: '📱',
+    icon: Icons.smartphone_rounded,
     labelAr: 'آيفون',
     labelEn: 'iPhone',
   );
   static const _headphones = StagePathRewardItem(
-    emoji: '🎧',
+    icon: Icons.headphones_rounded,
     labelAr: 'سماعة',
     labelEn: 'Headphones',
   );
   static const _watch = StagePathRewardItem(
-    emoji: '⌚',
+    icon: Icons.watch_rounded,
     labelAr: 'ساعة',
     labelEn: 'Watch',
   );

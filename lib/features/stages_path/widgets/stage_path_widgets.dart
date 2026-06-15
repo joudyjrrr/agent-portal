@@ -123,46 +123,49 @@ class _TimelineNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent =
+        item.isExclusive ? AppColors.gold : const Color(0xFF38BDF8);
+
     return switch (item.state) {
       StagePathTierState.completed => _CircleNode(
-          borderColor: const Color(0xFF38BDF8),
+          borderColor: accent,
           glow: true,
-          child: const Icon(
+          child: Icon(
             Icons.check_rounded,
-            color: Color(0xFF38BDF8),
+            color: accent,
             size: 18,
           ),
         ),
       StagePathTierState.current => _CircleNode(
-          borderColor: AppColors.gold,
+          borderColor: accent,
           glow: true,
-          fill: AppColors.gold.withValues(alpha: 0.15),
+          fill: accent.withValues(alpha: 0.15),
           child: Text(
             '${item.tierRankId}',
-            style: const TextStyle(
-              color: AppColors.gold,
+            style: TextStyle(
+              color: accent,
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
           ),
         ),
       StagePathTierState.next => _CircleNode(
-          borderColor: AppColors.gold,
+          borderColor: accent,
           child: Text(
             '${item.tierRankId}',
-            style: const TextStyle(
-              color: AppColors.gold,
+            style: TextStyle(
+              color: accent,
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
           ),
         ),
       StagePathTierState.upcoming => _CircleNode(
-          borderColor: AppColors.gold,
+          borderColor: accent,
           child: Text(
             '${item.tierRankId}',
-            style: const TextStyle(
-              color: AppColors.gold,
+            style: TextStyle(
+              color: accent,
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),

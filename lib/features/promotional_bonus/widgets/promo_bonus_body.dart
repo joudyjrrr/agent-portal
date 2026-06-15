@@ -78,6 +78,8 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
         page: page,
         perPage: _perPage,
         status: _statusFilter.apiValue,
+        from: _dateFrom,
+        to: _dateTo,
       );
       if (!mounted) return;
       setState(() {
@@ -135,6 +137,7 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
       _dateFrom = range.start;
       _dateTo = range.end;
     });
+    _load(page: 1);
   }
 
   void _clearDateFilter() {
@@ -142,6 +145,7 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
       _dateFrom = null;
       _dateTo = null;
     });
+    _load(page: 1);
   }
 
   Future<void> _saveCycleTitle(int cycleId, String title) async {
@@ -247,34 +251,6 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
     });
   }
 
-  List<PromoBonusCycle> _filteredCycles(List<PromoBonusCycle> cycles) {
-    if (_dateFrom == null && _dateTo == null) return cycles;
-
-    return cycles.where((cycle) {
-      final local = cycle.createdAt.toLocal();
-      if (_dateFrom != null) {
-        final from = DateTime(
-          _dateFrom!.year,
-          _dateFrom!.month,
-          _dateFrom!.day,
-        );
-        if (local.isBefore(from)) return false;
-      }
-      if (_dateTo != null) {
-        final to = DateTime(
-          _dateTo!.year,
-          _dateTo!.month,
-          _dateTo!.day,
-          23,
-          59,
-          59,
-        );
-        if (local.isAfter(to)) return false;
-      }
-      return true;
-    }).toList();
-  }
-
   String _statusFilterLabel(PromoBonusStatusFilter filter) {
     return switch (filter) {
       PromoBonusStatusFilter.all => AppStrings.allFilter,
@@ -329,7 +305,7 @@ class _PromotionalBonusBodyState extends State<PromotionalBonusBody> {
         }
 
         final page = _page!;
-        final items = _filteredCycles(page.cycles);
+        final items = page.cycles;
         final lastPage = resolvePaginationLastPage(
           lastPage: page.lastPage,
           total: page.total,

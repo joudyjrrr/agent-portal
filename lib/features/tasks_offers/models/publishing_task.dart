@@ -92,15 +92,7 @@ class PublishingTask {
     return (a.id ?? 9999).compareTo(b.id ?? 9999);
   }
 
-  bool get opensStandardSubmitDialog {
-    if (isDailyPost) return false;
-    final normalized = name.trim();
-    if (normalized.contains('التحليل الأسبوعي') ||
-        normalized.contains('التحليل الاسبوعي')) {
-      return false;
-    }
-    return true;
-  }
+  bool get opensStandardSubmitDialog => !isDailyPost;
 
   bool get isDailyPost => period == 'day';
 

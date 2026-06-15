@@ -997,23 +997,24 @@ class _HeaderPanel extends StatelessWidget {
                                 color: const Color(0xFF22C55E).withValues(alpha: 0.22),
                               ),
                             ),
-                            child: Column(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  AppStrings.lotReward,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: AppColors.white.withValues(alpha: 0.72),
-                                    fontSize: 11.sp,
-                                    height: 1.1,
+                                Flexible(
+                                  child: Text(
+                                    AppStrings.lotReward,
+                                    textAlign: TextAlign.end,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.white.withValues(alpha: 0.72),
+                                      fontSize: 11.sp,
+                                      height: 1.1,
+                                    ),
                                   ),
                                 ),
-                                SizedBox(height: 3.h),
+                                SizedBox(width: 6.w),
                                 Text(
                                   '\$${_format(salary.lotsReward)}',
                                   style: TextStyle(

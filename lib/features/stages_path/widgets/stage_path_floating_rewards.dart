@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../models/stage_path_rewards.dart';
 
 const Color _lockedSilver = Color(0xFF94A3B8);
+const Color _orbFill = Color(0xFF1A2548);
 
 class StagePathFloatingRewards extends StatefulWidget {
   const StagePathFloatingRewards({
@@ -287,7 +288,10 @@ class _RewardOrb extends StatelessWidget {
     }
 
     final size = small ? 34.0 : (large ? 54.0 : 44.0);
-    final emojiSize = small ? 16.0 : (large ? 24.0 : 20.0);
+    final iconSize = small ? 15.0 : (large ? 22.0 : 18.0);
+    final iconColor = locked
+        ? AppColors.white.withValues(alpha: 0.38)
+        : AppColors.white.withValues(alpha: 0.9);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -297,27 +301,23 @@ class _RewardOrb extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                accent.withValues(alpha: locked ? 0.12 : 0.24),
-                AppColors.navyDark,
-              ],
-            ),
+            color: _orbFill.withValues(alpha: locked ? 0.72 : 0.9),
             border: Border.all(
-              color: accent.withValues(alpha: locked ? 0.28 : 0.42),
+              color: AppColors.white.withValues(alpha: locked ? 0.12 : 0.22),
             ),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: locked ? 0.08 : 0.18),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: Colors.black.withValues(alpha: 0.22),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
           alignment: Alignment.center,
-          child: Text(
-            item.emoji,
-            style: TextStyle(fontSize: emojiSize),
+          child: Icon(
+            item.icon,
+            size: iconSize,
+            color: iconColor,
           ),
         ),
         if (showLabel) ...[
@@ -365,27 +365,20 @@ class _CashRewardChip extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: headerSlot ? 6 : 10,
-        vertical: headerSlot ? 5 : 8,
+        horizontal: headerSlot ? 8 : 12,
+        vertical: headerSlot ? 5 : 7,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: locked ? 0.1 : 0.22),
-            AppColors.navyDark,
-          ],
-        ),
+        borderRadius: BorderRadius.circular(999),
+        color: _orbFill.withValues(alpha: locked ? 0.72 : 0.9),
         border: Border.all(
-          color: accent.withValues(alpha: locked ? 0.25 : 0.5),
+          color: AppColors.white.withValues(alpha: locked ? 0.12 : 0.22),
         ),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: locked ? 0.06 : 0.16),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -396,9 +389,12 @@ class _CashRewardChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                item.emoji,
-                style: TextStyle(fontSize: headerSlot ? 12 : 14),
+              Icon(
+                item.icon,
+                size: headerSlot ? 13 : 15,
+                color: locked
+                    ? AppColors.white.withValues(alpha: 0.38)
+                    : AppColors.white.withValues(alpha: 0.9),
               ),
               const SizedBox(width: 4),
               FittedBox(
